@@ -121,7 +121,7 @@ components/HighlightIcon.tsx  (nuevo: 3 SVG de about.jsx)
 components/ContactForm.tsx    (nuevo, client: formulario, estados y terminal)
 app/about/page.tsx            (nuevo: Server Component)
 app/about/actions.ts          (nuevo: Server Action y llamada a Resend)
-app/globals.css               (modificado: ABOUT PAGE, error y honeypot)
+app/globals.css               (modificado: ABOUT PAGE, error, honeypot y breakpoint del Nav)
 components/Nav.tsx            (modificado: sección about y links)
 .env.example                  (nuevo: variables sin secretos)
 .gitignore                    (modificado: excepción !.env.example)
@@ -218,6 +218,9 @@ Seguridad y estado:
 - **No:** usar rate limiting en memoria. El contador se pierde al reiniciar y no se comparte entre instancias.
 - **Yes:** reiniciar el formulario al salir y volver, como en el template. `cacheComponents` puede conservar el estado con Activity, por eso el reinicio es explícito.
 - **No:** conservar borradores o resultados al navegar. Se aparta del comportamiento del template.
+- **Yes:** subir el breakpoint del Nav de `840px` a `960px`. Con el link `Acerca de`, el Nav de escritorio necesita unos 919 px y desbordaba entre 841 y 918 px. Entre 841 y 960 px ahora se muestra el menú hamburguesa.
+- **No:** ocultar `CRÉDITOS · 03` en esos anchos. Agregaría una regla y quitaría el contador.
+- **No:** normalizar los saltos de línea del mensaje. El navegador los envía como `\r\n`, por lo que cada uno cuenta como 2 caracteres para el límite de 2000.
 - **Yes:** commitear `.env.example` sin secretos. Muestra qué configurar al clonar el repo.
 - **No:** documentar las variables solo en el README. `.env.example` sirve además como base para crear `.env.local`.
 
@@ -230,6 +233,7 @@ Seguridad y estado:
 | Un bot evita el honeypot y agota la cuota de Resend | Riesgo aceptado por ahora. Agregar rate limiting en otra spec antes de abrir el sitio al público. |
 | Un autocompletado rellena el honeypot y se descarta un mensaje legítimo | `autoComplete="off"`, `tabIndex={-1}` y `aria-hidden` reducen el riesgo, pero no lo eliminan. Si ocurre, cambiar el nombre del campo. |
 | La conexión se corta después de que Resend acepta el correo, y un reintento lo duplica | Riesgo aceptado. Las claves de idempotencia quedan fuera de esta spec. |
+| Durante un envío, los links del sitio no cambian de página hasta que llega la respuesta. Con una API lenta, parecen no responder | Riesgo aceptado. Con respuestas rápidas casi no se nota. Si se vuelve un problema, aislar la causa y evaluar una alternativa a `useActionState` en otra spec. |
 | React reinicia el formulario al terminar la acción y se pierden los datos tras un error | Usar campos controlados y comprobar los valores en las pruebas de error. |
 | Resend acepta el correo, pero no llega a la bandeja de entrada | El éxito solo confirma que Resend aceptó la solicitud. Revisar el estado en su panel. |
 | Los datos de contacto quedan en Resend | La aplicación no los guarda ni los registra. Antes de abrir el sitio al público, revisar la retención de Resend y los avisos de privacidad necesarios. |

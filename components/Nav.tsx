@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-type Section = "inicio" | "biblioteca" | "salon" | "auth";
+type Section = "inicio" | "biblioteca" | "salon" | "about" | "auth";
 
 function sectionOf(pathname: string | null): Section | null {
   if (pathname === null) return null;
   if (pathname === "/") return "inicio";
   if (pathname === "/games" || pathname.startsWith("/games/")) return "biblioteca";
   if (pathname.startsWith("/hall-of-fame")) return "salon";
+  if (pathname.startsWith("/about")) return "about";
   if (pathname.startsWith("/auth")) return "auth";
   return null;
 }
@@ -45,6 +46,9 @@ export function NavView({ pathname }: { pathname: string | null }) {
           <Link href="/hall-of-fame" className={cls("salon")} onClick={close}>
             Salón de la Fama
           </Link>
+          <Link href="/about" className={cls("about")} onClick={close}>
+            Acerca de
+          </Link>
         </div>
         <div className="spacer"></div>
         <div className="coin-counter">
@@ -72,6 +76,9 @@ export function NavView({ pathname }: { pathname: string | null }) {
         </Link>
         <Link href="/hall-of-fame" className={cls("salon")} onClick={close}>
           Salón de la Fama
+        </Link>
+        <Link href="/about" className={cls("about")} onClick={close}>
+          Acerca de
         </Link>
         <Link href="/auth" className={cls("auth")} onClick={close}>
           Iniciar Sesión
