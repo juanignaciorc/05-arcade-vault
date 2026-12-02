@@ -95,9 +95,10 @@ export default function GamePlayer({ game }: { game: Game }) {
     };
   }, [isReal]);
 
-  // Real game: auto-pause when the tab is hidden or the window loses focus.
+  // Real game: auto-pause when the tab is hidden or the window loses focus, only while a match is
+  // running (not on the start screen nor with the game-over modal open).
   useEffect(() => {
-    if (!isReal) return;
+    if (!isReal || !started || over) return;
     const pause = () => setPaused(true);
     const onVisibility = () => {
       if (document.hidden) pause();
@@ -108,7 +109,7 @@ export default function GamePlayer({ game }: { game: Game }) {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", pause);
     };
-  }, [isReal]);
+  }, [isReal, started, over]);
 
   const restart = () => {
     dispatch({ type: "reset" });

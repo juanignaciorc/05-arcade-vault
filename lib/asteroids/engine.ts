@@ -92,14 +92,18 @@ export function createAsteroidsGame(
 
   function onKeyDown(e: KeyboardEvent) {
     if (isEditable(e.target)) return;
-    if (PREVENT_DEFAULT.has(e.code)) e.preventDefault();
+    // Leave browser shortcuts (Ctrl+P, Alt+←, …) alone.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (PAUSE_KEYS.has(e.code)) {
       if (!e.repeat) callbacks.onPauseToggle();
       return;
     }
-    // While paused or after game over, gameplay keys do nothing.
+    // While paused or after game over, gameplay keys do nothing and keep their default action,
+    // so Space still activates focused buttons (e.g. the game-over modal) and arrows scroll.
     if (paused || phase === "gameover") return;
+
+    if (PREVENT_DEFAULT.has(e.code)) e.preventDefault();
 
     if (!keys[e.code]) justPressed[e.code] = true;
     keys[e.code] = true;
