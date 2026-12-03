@@ -1312,15 +1312,32 @@ a {
   box-shadow: 0 0 10px rgba(0, 245, 255, 0.35);
 }
 /* Score saving (SPEC 06) */
+.modal .input-row {
+  flex-wrap: wrap; /* narrow screens: the button drops below the input */
+}
 .modal .input-row input {
+  /* min-width: 0 stops the input's intrinsic width (its `size`, wide with the pixel font) from
+     pushing the button out of the modal. */
+  flex: 1 1 120px;
+  min-width: 0;
   font-family: var(--pixel);
   font-size: 14px;
   letter-spacing: 0.4em;
   text-transform: uppercase;
 }
+.modal .input-row .btn {
+  flex: 0 0 auto;
+  height: 44px;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .modal .input-row .btn {
+    flex: 1 1 100%;
+  }
+}
 .modal .input-row input::placeholder {
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: 8px;
+  letter-spacing: 0.08em;
 }
 .modal .input-row input[aria-invalid="true"] {
   border-color: var(--magenta);
