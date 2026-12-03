@@ -1,6 +1,6 @@
 // Mock data for the Home (landing page), ported from
 // references/templates/home-about/home-about/home.jsx.
-import { GAMES, type GameColor } from "@/lib/games";
+import type { GameColor } from "@/lib/games";
 
 export type FeatureIconKind = "GAMEPAD" | "FREE" | "TROPHY" | "ROCKET";
 
@@ -63,20 +63,65 @@ export const FEATURES: Feature[] = [
   },
 ];
 
-export const HOME_STATS: HomeStat[] = [
-  { value: String(GAMES.length), unit: "JUEGOS", sub: "Y CONTANDO" },
-  { value: "MILES", unit: "DE PARTIDAS", sub: "JUGADAS CADA DÍA" },
-  { value: "GLOBAL", unit: "RANKING", sub: "COMPITE CON EL MUNDO" },
-];
+// The game count comes from the catalog in Supabase (getGames()).
+export function homeStats(gameCount: number): HomeStat[] {
+  return [
+    { value: String(gameCount), unit: "JUEGOS", sub: "Y CONTANDO" },
+    { value: "MILES", unit: "DE PARTIDAS", sub: "JUGADAS CADA DÍA" },
+    { value: "GLOBAL", unit: "RANKING", sub: "COMPITE CON EL MUNDO" },
+  ];
+}
 
 export const RECENT_SCORES: RecentScore[] = [
-  { player: "NEONFOX", game: "Caída", score: 184220, ago: "hace 2 min", color: "magenta" },
-  { player: "PX_KAI", game: "Glotón", score: 96400, ago: "hace 5 min", color: "yellow" },
-  { player: "Z3R0COOL", game: "Invasores", score: 54190, ago: "hace 8 min", color: "green" },
-  { player: "VAULT_07", game: "Rocas", score: 41200, ago: "hace 12 min", color: "cyan" },
-  { player: "GLITCHA", game: "Bloque Buster", score: 28450, ago: "hace 18 min", color: "cyan" },
-  { player: "ARKADYA", game: "Serpentina", score: 7820, ago: "hace 24 min", color: "green" },
-  { player: "CYBER_LU", game: "Ranaria", score: 18900, ago: "hace 31 min", color: "yellow" },
+  {
+    player: "NEONFOX",
+    game: "Caída",
+    score: 184220,
+    ago: "hace 2 min",
+    color: "magenta",
+  },
+  {
+    player: "PX_KAI",
+    game: "Glotón",
+    score: 96400,
+    ago: "hace 5 min",
+    color: "yellow",
+  },
+  {
+    player: "Z3R0COOL",
+    game: "Invasores",
+    score: 54190,
+    ago: "hace 8 min",
+    color: "green",
+  },
+  {
+    player: "VAULT_07",
+    game: "Rocas",
+    score: 41200,
+    ago: "hace 12 min",
+    color: "cyan",
+  },
+  {
+    player: "GLITCHA",
+    game: "Bloque Buster",
+    score: 28450,
+    ago: "hace 18 min",
+    color: "cyan",
+  },
+  {
+    player: "ARKADYA",
+    game: "Serpentina",
+    score: 7820,
+    ago: "hace 24 min",
+    color: "green",
+  },
+  {
+    player: "CYBER_LU",
+    game: "Ranaria",
+    score: 18900,
+    ago: "hace 31 min",
+    color: "yellow",
+  },
 ];
 
 export const TOP_PLAYERS: TopPlayer[] = [

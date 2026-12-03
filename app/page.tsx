@@ -3,20 +3,23 @@ import FeatureIcon from "@/components/FeatureIcon";
 import FloatingSilhouettes from "@/components/FloatingSilhouettes";
 import MiniCard from "@/components/MiniCard";
 import RevealObserver from "@/components/RevealObserver";
-import { GAMES } from "@/lib/games";
+import { getGames } from "@/lib/catalog";
 import {
   FAQ,
   FEATURES,
   HOME_RAIL_COUNT,
-  HOME_STATS,
   PRICING_PERKS,
   RECENT_SCORES,
   TOP_PLAYERS,
+  homeStats,
 } from "@/lib/home";
 
 const TOP_CLASS = [" top1", " top2", " top3"];
 
-export default function Home() {
+export default async function Home() {
+  const games = await getGames();
+  const stats = homeStats(games.length);
+
   return (
     <div className="home fade-in">
       {/* HERO */}
@@ -38,10 +41,10 @@ export default function Home() {
           </p>
           <div className="home-ctas">
             <Link href="/games" className="btn xl pulse">
-              ▶  EXPLORAR JUEGOS
+              ▶ EXPLORAR JUEGOS
             </Link>
             <Link href="/auth" className="btn xl magenta">
-              ✦  CREAR CUENTA
+              ✦ CREAR CUENTA
             </Link>
           </div>
           <div className="hero-scroll" aria-hidden="true">
@@ -60,7 +63,11 @@ export default function Home() {
         </div>
         <div className="feature-grid">
           {FEATURES.map((f, i) => (
-            <div key={f.icon} className={"feature-card " + f.color} style={{ transitionDelay: i * 80 + "ms" }}>
+            <div
+              key={f.icon}
+              className={"feature-card " + f.color}
+              style={{ transitionDelay: i * 80 + "ms" }}
+            >
               <FeatureIcon kind={f.icon} />
               <div className="ft-title pixel">{f.title}</div>
               <div className="ft-desc">{f.desc}</div>
@@ -77,7 +84,7 @@ export default function Home() {
           <div className="section-rule"></div>
         </div>
         <div className="mini-rail">
-          {GAMES.slice(0, HOME_RAIL_COUNT).map((g) => (
+          {games.slice(0, HOME_RAIL_COUNT).map((g) => (
             <MiniCard key={g.id} game={g} />
           ))}
         </div>
@@ -91,8 +98,12 @@ export default function Home() {
       {/* STATS */}
       <section className="home-stats reveal">
         <div className="stats-inner">
-          {HOME_STATS.map((st, i) => (
-            <div key={st.unit} className="stat-block" style={{ transitionDelay: i * 90 + "ms" }}>
+          {stats.map((st, i) => (
+            <div
+              key={st.unit}
+              className="stat-block"
+              style={{ transitionDelay: i * 90 + "ms" }}
+            >
               <div className="stat-n neon-yellow">{st.value}</div>
               <div className="stat-u pixel">{st.unit}</div>
               <div className="stat-s">{st.sub}</div>
@@ -115,10 +126,16 @@ export default function Home() {
             </div>
             <div className="ticker">
               {RECENT_SCORES.map((r, i) => (
-                <div key={i} className="tick-row" style={{ animationDelay: i * 60 + "ms" }}>
+                <div
+                  key={i}
+                  className="tick-row"
+                  style={{ animationDelay: i * 60 + "ms" }}
+                >
                   <span className={"tk-p neon-" + r.color}>{r.player}</span>
                   <span className="tk-mid">▸ {r.game}</span>
-                  <span className="tk-s">+{r.score.toLocaleString("es-ES")}</span>
+                  <span className="tk-s">
+                    +{r.score.toLocaleString("es-ES")}
+                  </span>
                   <span className="tk-t">{r.ago}</span>
                 </div>
               ))}
@@ -127,7 +144,9 @@ export default function Home() {
 
           <div className="activity-card">
             <div className="ac-head">
-              <div className="ac-title pixel neon-magenta">▸ TOP JUGADORES · HOY</div>
+              <div className="ac-title pixel neon-magenta">
+                ▸ TOP JUGADORES · HOY
+              </div>
               <Link href="/hall-of-fame" className="lb-link">
                 VER SALÓN →
               </Link>
@@ -135,12 +154,19 @@ export default function Home() {
             <div className="top-list">
               {TOP_PLAYERS.map((r, i) => (
                 <div key={r.rank} className={"top-row" + (TOP_CLASS[i] ?? "")}>
-                  <span className="tp-rk">#{String(r.rank).padStart(2, "0")}</span>
+                  <span className="tp-rk">
+                    #{String(r.rank).padStart(2, "0")}
+                  </span>
                   <span className="tp-bar">
-                    <span className="tp-fill" style={{ width: 100 - i * 16 + "%" }}></span>
+                    <span
+                      className="tp-fill"
+                      style={{ width: 100 - i * 16 + "%" }}
+                    ></span>
                   </span>
                   <span className="tp-p">{r.player}</span>
-                  <span className="tp-s">{r.score.toLocaleString("es-ES")}</span>
+                  <span className="tp-s">
+                    {r.score.toLocaleString("es-ES")}
+                  </span>
                 </div>
               ))}
             </div>
@@ -169,7 +195,11 @@ export default function Home() {
                 <li key={perk}>{perk}</li>
               ))}
             </ul>
-            <Link href="/auth" className="btn xl pulse" style={{ width: "100%" }}>
+            <Link
+              href="/auth"
+              className="btn xl pulse"
+              style={{ width: "100%" }}
+            >
               EMPEZAR GRATIS →
             </Link>
             <div className="pc-foot">No pedimos tarjeta. Nunca lo haremos.</div>
@@ -197,7 +227,9 @@ export default function Home() {
         <Link href="/games" className="btn xl pulse final-cta">
           INSERTAR MONEDA →
         </Link>
-        <div className="final-tag">Gratis. Sin registro obligatorio. Empieza en segundos.</div>
+        <div className="final-tag">
+          Gratis. Sin registro obligatorio. Empieza en segundos.
+        </div>
       </section>
 
       <RevealObserver />

@@ -1,6 +1,7 @@
 import Library from "@/components/Library";
-import { GAMES } from "@/lib/games";
+import { getGames } from "@/lib/catalog";
 
-export default function GamesPage() {
-  return <Library games={GAMES} />;
+export default async function GamesPage() {
+  const games = await getGames();
+  return <Library games={games} />;
 }

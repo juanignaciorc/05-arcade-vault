@@ -23,7 +23,12 @@ export default function GameCard({ game }: { game: Game }) {
     el.style.transform = "";
   };
 
-  const btnColor = game.color === "magenta" ? "magenta" : game.color === "yellow" ? "yellow" : "";
+  const btnColor =
+    game.color === "magenta"
+      ? "magenta"
+      : game.color === "yellow"
+        ? "yellow"
+        : "";
 
   return (
     <div
@@ -44,7 +49,9 @@ export default function GameCard({ game }: { game: Game }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>{game.best.toLocaleString("es-ES")}</b>
+            <b>
+              {game.best === null ? "—" : game.best.toLocaleString("es-ES")}
+            </b>
           </div>
           <button
             className={"btn " + btnColor}
