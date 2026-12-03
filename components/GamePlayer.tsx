@@ -7,7 +7,9 @@ import {
   useReducer,
   useState,
   useSyncExternalStore,
+  useTransition,
 } from "react";
+import { saveScore } from "@/app/games/[id]/play/actions";
 import { PLAYABLE_GAMES } from "@/components/games/registry";
 import type { PlayableStats } from "@/components/games/types";
 import type { Game } from "@/lib/games";
@@ -48,13 +50,17 @@ export default function GamePlayer({ game }: { game: Game }) {
   // Real game for this id, if any; otherwise the simulated match from SPEC 01.
   const RealGame = PLAYABLE_GAMES[game.id];
   const isReal = RealGame !== undefined;
+  // Only real games whose catalog entry accepts scores can save them (SPEC 06).
+  const canSave = isReal && game.acceptsScores;
 
   const [progress, dispatch] = useReducer(progressReducer, INITIAL_PROGRESS);
   const [simLives, setSimLives] = useState(3);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [name, setName] = useState("INVITADO");
+  const [name, setName] = useState(""); // initials: 3 chars A-Z0-9
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, startSaving] = useTransition();
 
   // Real-game state (SPEC 05).
   const [stats, setStats] = useState<PlayableStats>(INITIAL_STATS);
@@ -92,6 +98,7 @@ export default function GamePlayer({ game }: { game: Game }) {
       setPaused(false);
       setOver(false);
       setSaved(false);
+      setSaveError(null);
     };
   }, [isReal]);
 
@@ -117,11 +124,31 @@ export default function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setSaved(false);
+    setSaveError(null);
     if (isReal) {
       setStats(INITIAL_STATS);
       setStarted(false);
       setRunId((r) => r + 1);
     }
+  };
+
+  const handleSave = () => {
+    if (name.length !== 3 || saving) return;
+    setSaveError(null);
+    startSaving(async () => {
+      try {
+        const result = await saveScore({
+          gameId: game.id,
+          initials: name,
+          score,
+        });
+        if (result.ok) setSaved(true);
+        else setSaveError(result.error);
+      } catch {
+        // Network down or the action could not be reached: the score stays, retry is allowed.
+        setSaveError("NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO");
+      }
+    });
   };
 
   const handleGameOver = (finalScore: number) => {
@@ -141,7 +168,7 @@ export default function GamePlayer({ game }: { game: Game }) {
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
-              {name}
+              {name || "INVITADO"}
             </div>
           </div>
           <div className="hud-stat">
@@ -274,21 +301,52 @@ export default function GamePlayer({ game }: { game: Game }) {
             <h2 id="game-over-title">FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setName(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                  aria-label="Tus iniciales"
-                />
-                {/* Visual only: nothing is persisted in this MVP. */}
-                <button className="btn yellow" onClick={() => setSaved(true)}>
-                  GUARDAR PUNTUACIÓN
-                </button>
+            {!canSave ? (
+              <div className="demo-note">
+                MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA
               </div>
+            ) : !saved ? (
+              <>
+                <form
+                  className="input-row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSave();
+                  }}
+                >
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setName(
+                        e.target.value
+                          .toUpperCase()
+                          .replace(/[^A-Z0-9]/g, "")
+                          .slice(0, 3),
+                      )
+                    }
+                    maxLength={3}
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="TUS INICIALES"
+                    aria-label="Tus iniciales (3 letras o números)"
+                    aria-invalid={saveError !== null}
+                    aria-describedby={saveError ? "save-error" : undefined}
+                    disabled={saving}
+                  />
+                  <button
+                    type="submit"
+                    className="btn yellow"
+                    disabled={name.length !== 3 || saving}
+                  >
+                    {saving ? "GUARDANDO…" : "GUARDAR PUNTUACIÓN"}
+                  </button>
+                </form>
+                {saveError && (
+                  <div id="save-error" className="save-error" role="alert">
+                    {saveError}
+                  </div>
+                )}
+              </>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             )}
