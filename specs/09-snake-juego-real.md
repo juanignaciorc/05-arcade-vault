@@ -7,7 +7,7 @@
 
 ## Por qué existe esta spec
 
-`snake` (título snake) es hoy un juego simulado: los puntos suben solos y el modal muestra `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`. Su texto de catálogo ya describe un snake ("Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz."). Esta spec la renombra a `snake` (título SNAKE).
+`snake` (título SNAKE) es hoy un juego simulado: los puntos suben solos y el modal muestra `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`. Su texto de catálogo ya describe un snake ("Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz."). Esta spec la renombra a `snake` (título SNAKE).
 
 No hay código de referencia en `references/started-games/`. Es un juego nuevo, así que esta spec define todo el diseño: grilla, reglas, puntuación, curva de dificultad y fin de partida.
 
