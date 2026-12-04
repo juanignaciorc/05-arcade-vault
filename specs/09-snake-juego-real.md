@@ -1,6 +1,6 @@
 # SPEC 09 — SNAKE jugable: snake original de neón en el Reproductor con leaderboard real
 
-> **Status:** Draft
+> **Status:** Implemented
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07
 > **Date:** 2026-12-03
 > **Objective:** Crear un juego de serpiente original con la estética neón del Vault y montarlo en `/games/snake/play` como cuarto juego real del Reproductor, con puntuaciones guardadas en el leaderboard.
@@ -51,7 +51,7 @@ La plataforma ya está generalizada desde SPEC 07 (`PlayableGameEntry`, `lives`/
   - Flechas y `W`/`A`/`S`/`D` giran. ESPACIO empieza. `P`/`Escape` piden pausa.
   - Las flechas y ESPACIO no hacen scroll.
   - Las teclas dentro de `input`, `textarea` o `contenteditable` y las que llevan modificadores se ignoran.
-- **Catálogo:** una migración nueva, sobre la fila `snake`, cambia el `id` a `snake`, el `title` a `SNAKE` y pone `accepts_scores = true`. Los textos, el cover `cover-snake`, la categoría, el color green y el `sort_order` 3 no cambian. La ruta pasa a ser `/games/snake`; `/games/snake` da 404, sin redirección.
+- **Catálogo:** una migración nueva, sobre la fila `snake`, cambia el `id` a `snake`, el `title` a `SNAKE` y pone `accepts_scores = true`. Los textos, el cover `cover-snake`, la categoría, el color green y el `sort_order` 3 no cambian. La ruta pasa a ser `/games/snake`.
 - **Textos de la home:** en `lib/home.ts`, las menciones a "snake" pasan a "Snake".
 - **Guardado de puntuaciones** con el flujo de SPEC 06, sin cambios en `saveScore`, las vistas ni la RLS.
 
