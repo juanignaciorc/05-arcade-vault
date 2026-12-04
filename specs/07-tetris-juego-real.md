@@ -247,7 +247,7 @@ lib/supabase/database.types.ts     (regenerado; sin cambios esperados)
 4. Crear `lib/tetris/engine.ts`: estado encapsulado, loop con `requestAnimationFrame` y tope de `dt`, fases, input con las reglas de `preventDefault`, callbacks, tope de puntuación, dibujo del tablero, el fantasma y el panel, más `setPaused`, `reset` y `destroy`. `npm run build` pasa.
 5. Crear `components/games/TetrisGame.tsx` (misma estructura que `AsteroidsGame.tsx`) y la entrada `caida` en el registro (pasa a `tetris` en el paso 8). `npm run build` pasa.
 6. Crear la migración y aplicarla con `npx supabase db push`. `npx supabase migration list --remote` la muestra aplicada, `npm run db:types` no produce diff y `get_advisors` (security) no reporta alertas nuevas.
-7. Verificar en el navegador todos los criterios de aceptación en `/games/caida/play`, `/games/caida`, `/hall-of-fame`, `/games/rocas/play` y un simulado (p. ej. `/games/serpentina/play`). `npm run build` y `npm run lint` pasan.
+7. Verificar en el navegador todos los criterios de aceptación en `/games/caida/play`, `/games/caida`, `/hall-of-fame`, `/games/rocas/play` y un simulado (p. ej. `/games/snake/play`). `npm run build` y `npm run lint` pasan.
 8. **Enmienda 1, código:** quitar la tuerca de `PIECES` y `COLORS` y pasar `randomPiece` a `floor(random × 7) + 1`. Renombrar la entrada del registro a `tetris` y actualizar la skill `add-game`. `npm run build` y `npm run lint` pasan.
 9. **Enmienda 1, datos:** crear la migración `_tetris_id_y_reset.sql` y aplicarla con `npx supabase db push --remote`. `npm run db:types` no produce diff. `get_advisors` (security) no reporta alertas nuevas.
 10. **Enmienda 1, verificación:** repetir la verificación del paso 7 sobre `/games/tetris/play` y `/games/tetris`, y comprobar que `/games/caida` da 404.
@@ -277,7 +277,7 @@ lib/supabase/database.types.ts     (regenerado; sin cambios esperados)
 - [ ] El juego se ve nítido y en 4:3 a 1440 px y a 375 px de ancho, sin deformar las celdas.
 - [ ] Con la emulación táctil de DevTools, la pantalla de inicio muestra `ESTE JUEGO REQUIERE TECLADO`.
 - [ ] `/games/rocas/play` se ve y se comporta igual que antes: mismos controles en la pantalla de inicio, `Vidas` con 3 corazones y guardado.
-- [ ] Un juego simulado (p. ej. `/games/serpentina/play`) sigue igual: la puntuación sube sola, 3 vidas y `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`.
+- [ ] Un juego simulado (p. ej. `/games/snake/play`) sigue igual: la puntuación sube sola, 3 vidas y `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`.
 - [ ] `npx supabase migration list --remote` muestra las dos migraciones aplicadas. `select id, title, accepts_scores from games order by sort_order` da 8 filas, `true` solo en `tetris` y `rocas`, `tetris` tiene `title = 'TETRIS'` y `sort_order = 2`, y no existe `caida`.
 - [ ] Tras aplicar la migración de la Enmienda 1, `scores` quedó vacía (antes de las puntuaciones de prueba de la verificación).
 - [ ] `/games/caida` y `/games/caida/play` dan 404. No queda `caida` en el código fuera de las migraciones ya aplicadas y de las specs anteriores.

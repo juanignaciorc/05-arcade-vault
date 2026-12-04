@@ -93,7 +93,7 @@ export const HOME_RAIL_COUNT = 6;
 Conventions:
 
 - Todos los textos salen de `home.jsx` sin cambios, salvo los dos ajustes de copy:
-  - Feature `JUEGOS CLÁSICOS`: `"Bloque Buster, Caída, Serpentina y muchos más. Los mejores arcades de todos los tiempos en un solo lugar."`.
+  - Feature `JUEGOS CLÁSICOS`: `"Bloque Buster, Caída, Snake y muchos más. Los mejores arcades de todos los tiempos en un solo lugar."`.
   - Primer stat: `value = String(GAMES.length)`, `unit = "JUEGOS"`, `sub = "Y CONTANDO"`.
 - Los nombres de juego de `RECENT_SCORES` ya son títulos del vault y se mantienen.
 - El ancho de la barra del top 5 se calcula como en el template: `100 - index * 16` por ciento.
