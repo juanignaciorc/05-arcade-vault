@@ -1,9 +1,13 @@
 // Common contract for any real (playable) game mounted by GamePlayer.
 
+import type { ComponentType } from "react";
+
 export interface PlayableStats {
   score: number;
-  lives: number;
-  level: number;
+  /** Absent → the HUD shows "—". */
+  lives?: number;
+  /** Absent → the HUD shows "—". */
+  level?: number;
 }
 
 export interface PlayableGameProps {
@@ -15,4 +19,15 @@ export interface PlayableGameProps {
   onStart(): void;
   onGameOver(finalScore: number): void;
   onPauseToggle(): void;
+}
+
+/** A real game in the registry: its component plus what GamePlayer needs to frame it. */
+export interface PlayableGameEntry {
+  component: ComponentType<PlayableGameProps>;
+  /** Controls line on the start screen. */
+  controls: string;
+  /** Key name shown in "PULSA {startKey} PARA EMPEZAR". */
+  startKey: string;
+  /** What the HUD shows before the engine emits its first stats. */
+  initialStats: PlayableStats;
 }
