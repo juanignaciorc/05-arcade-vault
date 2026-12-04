@@ -26,4 +26,10 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
     startKey: "ESPACIO",
     initialStats: { score: 0, lives: 3, level: 1 },
   },
+  snake: {
+    component: dynamic(() => import("./SnakeGame"), { ssr: false }),
+    controls: "← ↑ → ↓ / WASD MOVER · P PAUSA",
+    startKey: "ESPACIO",
+    initialStats: { score: 0, level: 1 },
+  },
 };
