@@ -7,7 +7,7 @@
 
 ## Por qué existe esta spec
 
-`serpentina` (título SERPENTINA) es hoy un juego simulado: los puntos suben solos y el modal muestra `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`. Su texto de catálogo ya describe un snake ("Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz."). Esta spec la renombra a `snake` (título SNAKE).
+`snake` (título snake) es hoy un juego simulado: los puntos suben solos y el modal muestra `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`. Su texto de catálogo ya describe un snake ("Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz."). Esta spec la renombra a `snake` (título SNAKE).
 
 No hay código de referencia en `references/started-games/`. Es un juego nuevo, así que esta spec define todo el diseño: grilla, reglas, puntuación, curva de dificultad y fin de partida.
 
@@ -51,8 +51,8 @@ La plataforma ya está generalizada desde SPEC 07 (`PlayableGameEntry`, `lives`/
   - Flechas y `W`/`A`/`S`/`D` giran. ESPACIO empieza. `P`/`Escape` piden pausa.
   - Las flechas y ESPACIO no hacen scroll.
   - Las teclas dentro de `input`, `textarea` o `contenteditable` y las que llevan modificadores se ignoran.
-- **Catálogo:** una migración nueva, sobre la fila `serpentina`, cambia el `id` a `snake`, el `title` a `SNAKE` y pone `accepts_scores = true`. Los textos, el cover `cover-snake`, la categoría, el color green y el `sort_order` 3 no cambian. La ruta pasa a ser `/games/snake`; `/games/serpentina` da 404, sin redirección.
-- **Textos de la home:** en `lib/home.ts`, las menciones a "Serpentina" pasan a "Snake".
+- **Catálogo:** una migración nueva, sobre la fila `snake`, cambia el `id` a `snake`, el `title` a `SNAKE` y pone `accepts_scores = true`. Los textos, el cover `cover-snake`, la categoría, el color green y el `sort_order` 3 no cambian. La ruta pasa a ser `/games/snake`; `/games/snake` da 404, sin redirección.
+- **Textos de la home:** en `lib/home.ts`, las menciones a "snake" pasan a "Snake".
 - **Guardado de puntuaciones** con el flujo de SPEC 06, sin cambios en `saveScore`, las vistas ni la RLS.
 
 **Out of scope (para specs futuras):**
@@ -63,7 +63,7 @@ La plataforma ya está generalizada desde SPEC 07 (`PlayableGameEntry`, `lives`/
 - Bordes que se atraviesan, obstáculos, mapas, varias vidas.
 - Interpolación suave entre celdas (el movimiento es por celdas).
 - Cambiar los textos, el cover o el color de SNAKE.
-- Redirigir las URLs antiguas `/games/serpentina*`.
+- Redirigir las URLs antiguas `/games/snake*`.
 - Cambios en `saveScore`, la RLS o las vistas del leaderboard.
 - Modificar `references/source-assets/`.
 - Tests automatizados.
@@ -74,11 +74,11 @@ No se crean tablas. Cambia una fila del catálogo y hay estructuras nuevas en me
 
 ```sql
 -- supabase/migrations/<timestamp>_snake_id_y_accepts_scores.sql
--- SPEC 09: the catalog id "serpentina" becomes "snake" (title SNAKE), now a real game that saves scores.
--- scores.game_id has no ON UPDATE CASCADE, but serpentina never accepted scores, so no row references it.
+-- SPEC 09: the catalog id "snake" becomes "snake" (title SNAKE), now a real game that saves scores.
+-- scores.game_id has no ON UPDATE CASCADE, but snake never accepted scores, so no row references it.
 update public.games
 set id = 'snake', title = 'SNAKE', accepts_scores = true
-where id = 'serpentina';
+where id = 'snake';
 ```
 
 ```ts
@@ -198,11 +198,11 @@ lib/snake/engine.ts               (nuevo: createSnakeGame, loop, input, fases, d
 components/games/SnakeGame.tsx    (nuevo, client: canvas + ciclo de vida del motor)
 components/games/registry.ts           (modificado: entrada snake)
 supabase/migrations/<timestamp>_snake_id_y_accepts_scores.sql (nuevo)
-lib/home.ts                            (modificado: "Serpentina" → "Snake")
+lib/home.ts                            (modificado: "snake" → "Snake")
 lib/supabase/database.types.ts         (regenerado; sin cambios esperados)
 ```
 
-`components/GamePlayer.tsx`, `components/games/types.ts`, los motores de ROCAS, TETRIS y BLOQUE BUSTER, `saveScore`, `lib/catalog.ts`, `lib/scores.ts` y `app/globals.css` no cambian. No se crea `public/games/snake/`.
+`components/GamePlayer.tsx`, `components/games/types.ts`, los motores de ROCAS, TETRIS y BLOCK BUSTER, `saveScore`, `lib/catalog.ts`, `lib/scores.ts` y `app/globals.css` no cambian. No se crea `public/games/snake/`.
 
 ## Implementation plan
 
@@ -210,9 +210,9 @@ lib/supabase/database.types.ts         (regenerado; sin cambios esperados)
 2. Crear `lib/snake/constants.ts` y `lib/snake/entities.ts` con los tipos y las funciones puras. `npm run lint` pasa.
 3. Crear `lib/snake/engine.ts`: estado encapsulado, loop con `requestAnimationFrame`, tope de `dt` y acumulador de ticks, fases, cola de giros, colisiones, comer, bonus, niveles, callbacks, tope de puntuación y `setPaused`, `reset` y `destroy`. Dibujo básico con cuadrados planos. `npm run build` pasa.
 4. Añadir al motor el dibujo neón: retícula, serpiente con degradado y ojos, núcleo que late, bonus con anillo, destellos y cabeza de choque. `npm run build` pasa.
-5. Crear `components/games/SnakeGame.tsx` (misma estructura que `BloqueBusterGame.tsx`) y la entrada `snake` en el registro. `npm run build` y `npm run lint` pasan.
+5. Crear `components/games/SnakeGame.tsx` (misma estructura que `BlockBusterGame.tsx`) y la entrada `snake` en el registro. `npm run build` y `npm run lint` pasan.
 6. Crear la migración y aplicarla con `npx supabase db push`. `npx supabase migration list --remote` la muestra aplicada, `npm run db:types` no produce diff y `get_advisors` (security) no reporta alertas nuevas.
-7. Verificar en el navegador todos los criterios de aceptación en `/games/snake/play`, `/games/snake`, `/hall-of-fame`, `/games/rocas/play`, `/games/bloque-buster/play` y un simulado (p. ej. `/games/gloton/play`). `npm run build` y `npm run lint` pasan.
+7. Verificar en el navegador todos los criterios de aceptación en `/games/snake/play`, `/games/snake`, `/hall-of-fame`, `/games/rocas/play`, `/games/block-buster/play` y un simulado (p. ej. `/games/gloton/play`). `npm run build` y `npm run lint` pasan.
 
 ## Acceptance criteria
 
@@ -238,22 +238,22 @@ lib/supabase/database.types.ts         (regenerado; sin cambios esperados)
 - [ ] Recargar `/games/snake/play` no genera warnings de hidratación.
 - [ ] El juego se ve nítido y en 4:3 a 1440 px y a 375 px de ancho, con celdas cuadradas.
 - [ ] Con la emulación táctil de DevTools, la pantalla de inicio muestra `ESTE JUEGO REQUIERE TECLADO`.
-- [ ] `/games/rocas/play`, `/games/tetris/play` y `/games/bloque-buster/play` se ven y se comportan igual que antes.
+- [ ] `/games/rocas/play`, `/games/tetris/play` y `/games/block-buster/play` se ven y se comportan igual que antes.
 - [ ] Un juego simulado (p. ej. `/games/gloton/play`) sigue igual: la puntuación sube sola y aparece `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`.
-- [ ] `npx supabase migration list --remote` muestra la migración aplicada. `select id, accepts_scores from games order by sort_order` da `true` solo en `bloque-buster`, `tetris`, `snake` y `rocas`, `snake` tiene `title = 'SNAKE'` y `sort_order = 3`, y no existe `serpentina`.
-- [ ] `/games/serpentina` y `/games/serpentina/play` dan 404. El catálogo, la ficha, el Reproductor, `/hall-of-fame` y la home muestran SNAKE; no queda "SERPENTINA"/"Serpentina" como nombre del juego en la interfaz ni en el código fuera de las migraciones ya aplicadas y las specs anteriores.
+- [ ] `npx supabase migration list --remote` muestra la migración aplicada. `select id, accepts_scores from games order by sort_order` da `true` solo en `block-buster`, `tetris`, `snake` y `rocas`, `snake` tiene `title = 'SNAKE'` y `sort_order = 3`, y no existe `snake`.
+- [ ] `/games/snake` y `/games/snake/play` dan 404. El catálogo, la ficha, el Reproductor, `/hall-of-fame` y la home muestran SNAKE; no queda "snake"/"snake" como nombre del juego en la interfaz ni en el código fuera de las migraciones ya aplicadas y las specs anteriores.
 - [ ] `npm run db:types` no produce cambios en `git diff`.
 - [ ] `get_advisors` (security) no reporta alertas nuevas.
 - [ ] No existe `public/games/snake/`, y ningún archivo del repo referencia `fruits.png`.
 
 ## Decisions
 
-- **Yes:** conectar el juego a la entrada `serpentina` existente y renombrarla a `snake` / SNAKE, sin cambiar sus textos. Su cover, su color y su descripción ("serpiente de luz", "núcleos magenta") ya describen este juego. Fue la elección del usuario.
+- **Yes:** conectar el juego a la entrada `snake` existente y renombrarla a `snake` / SNAKE, sin cambiar sus textos. Su cover, su color y su descripción ("serpiente de luz", "núcleos magenta") ya describen este juego. Fue la elección del usuario.
 - **No:** crear una entrada `snake` nueva. Habría dos juegos de serpiente en el catálogo.
 - **Yes:** "la hace más veloz" del texto de catálogo se cumple por nivel (cada 5 bocados), no en cada bocado. No justifica cambiar el texto.
 - **Yes:** carpeta `lib/snake/` y componente `SnakeGame`, con el id del catálogo, como en SPEC 07 y SPEC 08.
 - **Yes:** núcleos neón dibujados con vectores. Coinciden con el texto del catálogo y con la estética de los otros juegos reales. Fue la elección del usuario.
-- **No:** usar `references/source-assets/snake-assets/fruits.png`. Según `sprites.js` es arte del Google Snake Game, un juego comercial, sin licencia para redistribuirlo.
+- **No:** usar `references/source-assets/snake-assets/fruits.png`. Según `sprites.js` es arte del Game, un juego comercial.
 - **Yes:** bordes que matan y una sola vida, como el snake clásico. El HUD muestra `Vidas` `—`, como TETRIS. Fue la elección del usuario.
 - **No:** bordes que se atraviesan o 3 vidas. Se consideraron y se descartaron.
 - **Yes:** niveles por bocados (cada 5) con velocidad creciente hasta 60 ms por tick, y puntos multiplicados por el nivel. Premia sobrevivir más tiempo a alta velocidad. Fue la elección del usuario.
@@ -263,7 +263,7 @@ lib/supabase/database.types.ts         (regenerado; sin cambios esperados)
 - **Yes:** grilla de 32×24 con celdas de 25 px. Llena los 800×600 lógicos sin márgenes, con celdas cuadradas y enteras.
 - **Yes:** movimiento por celdas, sin interpolación. Es el aspecto clásico del género y simplifica las colisiones.
 - **Yes:** flechas y WASD. Ninguna choca con `P`/`Escape`, y WASD dentro del input del modal se ignora porque el motor descarta los eventos de `input`.
-- **Yes:** ESPACIO como tecla de inicio, como en ROCAS, TETRIS y BLOQUE BUSTER. Durante la partida no hace nada.
+- **Yes:** ESPACIO como tecla de inicio, como en ROCAS, TETRIS y BLOCK BUSTER. Durante la partida no hace nada.
 - **Yes:** tope de `dt` de 50 ms y de puntuación de 9.999.999, como en los otros juegos. Con 768 celdas el máximo práctico ronda los 120.000 puntos.
 - **Yes:** `accepts_scores = true` en una migración nueva. Las anteriores ya están aplicadas y no se editan.
 - **No:** sonido. Queda fuera de scope.

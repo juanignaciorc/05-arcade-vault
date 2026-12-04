@@ -20,8 +20,8 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
     startKey: "ESPACIO",
     initialStats: { score: 0, level: 1 },
   },
-  "bloque-buster": {
-    component: dynamic(() => import("./BloqueBusterGame"), { ssr: false }),
+  "block-buster": {
+    component: dynamic(() => import("./BlockBusterGame"), { ssr: false }),
     controls: "← → / RATÓN MOVER · P PAUSA",
     startKey: "ESPACIO",
     initialStats: { score: 0, lives: 3, level: 1 },

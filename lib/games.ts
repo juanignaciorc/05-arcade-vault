@@ -5,8 +5,8 @@ export type GameCategory = "ARCADE" | "PUZZLE" | "SHOOTER" | "VERSUS";
 export type GameColor = "cyan" | "magenta" | "yellow" | "green";
 
 export interface Game {
-  id: string; // slug used in the URL: "bloque-buster"
-  title: string; // "BLOQUE BUSTER"
+  id: string; // slug used in the URL: "block-buster"
+  title: string; // "BLOCK BUSTER"
   short: string; // card description
   long: string; // detail description
   cat: GameCategory;

@@ -1,4 +1,4 @@
-// BLOQUE BUSTER entities: plain data plus pure functions, ported from
+// BLOCK BUSTER entities: plain data plus pure functions, ported from
 // references/started-games/04-arkanoid/game.js (SPEC 08).
 
 import { BLOCK, MAX_BOUNCE_ANGLE, type BlockColor } from "./constants";

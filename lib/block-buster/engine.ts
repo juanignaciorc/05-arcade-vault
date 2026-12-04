@@ -1,8 +1,8 @@
-// BLOQUE BUSTER engine: game state, loop and input from references/started-games/04-arkanoid/game.js,
+// BLOCK BUSTER engine: game state, loop and input from references/started-games/04-arkanoid/game.js,
 // encapsulated so it can be mounted and destroyed by React.
 //
 // Differences with the original (SPEC 08):
-// - No global state: everything lives inside createBloqueBusterGame().
+// - No global state: everything lives inside createBlockBusterGame().
 // - New "ready" phase: the level is drawn still until Space is pressed.
 // - No HUD, no PAUSE / GAME OVER / win overlays and no level picker on the canvas.
 //   Score, lives and level are reported through callbacks to the React HUD.
@@ -37,22 +37,22 @@ import {
 } from "./entities";
 import { levelPattern, levelSpeed } from "./levels";
 
-export type BloqueBusterPhase = "ready" | "playing" | "gameover";
+export type BlockBusterPhase = "ready" | "playing" | "gameover";
 
-export interface BloqueBusterStats {
+export interface BlockBusterStats {
   score: number;
   lives: number;
   level: number;
 }
 
-export interface BloqueBusterCallbacks {
-  onStats(stats: BloqueBusterStats): void; // only when a value changes
+export interface BlockBusterCallbacks {
+  onStats(stats: BlockBusterStats): void; // only when a value changes
   onStart(): void; // ready → playing (Space)
   onGameOver(finalScore: number): void; // out of lives, once
   onPauseToggle(): void; // P / Escape
 }
 
-export interface BloqueBusterGame {
+export interface BlockBusterGame {
   setPaused(paused: boolean): void; // freezes update() and input; the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   destroy(): void; // cancels rAF and removes every listener; idempotent
@@ -84,10 +84,10 @@ function isEditable(target: EventTarget | null) {
   );
 }
 
-export function createBloqueBusterGame(
+export function createBlockBusterGame(
   canvas: HTMLCanvasElement,
-  callbacks: BloqueBusterCallbacks,
-): BloqueBusterGame {
+  callbacks: BlockBusterCallbacks,
+): BlockBusterGame {
   const maybeCtx = canvas.getContext("2d");
   if (!maybeCtx) throw new Error("Canvas 2D context is not available");
   const ctx: CanvasRenderingContext2D = maybeCtx;
@@ -100,7 +100,7 @@ export function createBloqueBusterGame(
   let score = 0;
   let lives = START_LIVES;
   let level = 1;
-  let phase: BloqueBusterPhase = "ready";
+  let phase: BlockBusterPhase = "ready";
   let gameOverSent = false;
 
   let paused = false;
@@ -108,7 +108,7 @@ export function createBloqueBusterGame(
   let needsDraw = true;
   let rafId: number | null = null;
   let lastTime: number | null = null;
-  let lastStats: BloqueBusterStats | null = null;
+  let lastStats: BlockBusterStats | null = null;
 
   // ── Input ─────────────────────────────────────────────────────────────────
   const keys: Record<string, boolean> = {};
