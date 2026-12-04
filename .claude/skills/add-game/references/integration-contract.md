@@ -84,10 +84,10 @@ Copia la estructura de `components/games/AsteroidsGame.tsx` y cambia solo el mot
 
 ## 4. El registro
 
-`components/games/registry.ts` lleva `"use client"` (porque `ssr: false` solo se permite desde Client Components) y solo lo importa `GamePlayer`. Agrega la entrada con el **id del catálogo**, no con el nombre de la carpeta de referencia:
+`components/games/registry.ts` lleva `"use client"` (porque `ssr: false` solo se permite desde Client Components) y solo lo importa `GamePlayer`. Agrega la entrada con el **id del catálogo**, no con el nombre de la carpeta de referencia (en TETRIS coinciden: id `tetris`, carpeta `lib/tetris/`, componente `TetrisGame`):
 
 ```ts
-caida: dynamic(() => import("./TetrisGame"), { ssr: false }),
+tetris: dynamic(() => import("./TetrisGame"), { ssr: false }),
 ```
 
 Si el registro ya lleva metadatos (ver `generalization.md`), completa `controls` y `startKey` con los textos que aprobó la spec.

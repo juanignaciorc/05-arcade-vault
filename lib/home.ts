@@ -19,7 +19,7 @@ export interface HomeStat {
 
 export interface RecentScore {
   player: string; // "NEONFOX"
-  game: string; // "Caída"
+  game: string; // "Tetris"
   score: number; // 184220
   ago: string; // "hace 2 min"
   color: GameColor;
@@ -40,7 +40,7 @@ export const FEATURES: Feature[] = [
   {
     icon: "GAMEPAD",
     title: "JUEGOS CLÁSICOS",
-    desc: "Bloque Buster, Caída, Serpentina y muchos más. Los mejores arcades de todos los tiempos en un solo lugar.",
+    desc: "Bloque Buster, Tetris, Serpentina y muchos más. Los mejores arcades de todos los tiempos en un solo lugar.",
     color: "cyan",
   },
   {
@@ -75,7 +75,7 @@ export function homeStats(gameCount: number): HomeStat[] {
 export const RECENT_SCORES: RecentScore[] = [
   {
     player: "NEONFOX",
-    game: "Caída",
+    game: "Tetris",
     score: 184220,
     ago: "hace 2 min",
     color: "magenta",

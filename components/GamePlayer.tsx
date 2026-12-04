@@ -21,7 +21,8 @@ type Progress = { score: number; level: number };
 type ProgressAction = { type: "tick"; points: number } | { type: "reset" };
 
 const INITIAL_PROGRESS: Progress = { score: 0, level: 1 };
-const INITIAL_STATS: PlayableStats = { score: 0, lives: 3, level: 1 };
+// Only used by simulated games, whose HUD does not read `stats`.
+const NO_STATS: PlayableStats = { score: 0 };
 
 function progressReducer(state: Progress, action: ProgressAction): Progress {
   switch (action.type) {
@@ -48,8 +49,10 @@ const getTouchServerSnapshot = () => false;
 
 export default function GamePlayer({ game }: { game: Game }) {
   // Real game for this id, if any; otherwise the simulated match from SPEC 01.
-  const RealGame = PLAYABLE_GAMES[game.id];
-  const isReal = RealGame !== undefined;
+  const entry = PLAYABLE_GAMES[game.id];
+  const RealGame = entry?.component;
+  const isReal = entry !== undefined;
+  const initialStats = entry?.initialStats ?? NO_STATS;
   // Only real games whose catalog entry accepts scores can save them (SPEC 06).
   const canSave = isReal && game.acceptsScores;
 
@@ -63,7 +66,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [saving, startSaving] = useTransition();
 
   // Real-game state (SPEC 05).
-  const [stats, setStats] = useState<PlayableStats>(INITIAL_STATS);
+  const [stats, setStats] = useState<PlayableStats>(initialStats);
   const [started, setStarted] = useState(false);
   const [runId, setRunId] = useState(0);
   const isTouch = useSyncExternalStore(
@@ -93,14 +96,14 @@ export default function GamePlayer({ game }: { game: Game }) {
   useLayoutEffect(() => {
     if (!isReal) return;
     return () => {
-      setStats(INITIAL_STATS);
+      setStats(initialStats);
       setStarted(false);
       setPaused(false);
       setOver(false);
       setSaved(false);
       setSaveError(null);
     };
-  }, [isReal]);
+  }, [isReal, initialStats]);
 
   // Real game: auto-pause when the tab is hidden or the window loses focus, only while a match is
   // running (not on the start screen nor with the game-over modal open).
@@ -126,7 +129,7 @@ export default function GamePlayer({ game }: { game: Game }) {
     setSaved(false);
     setSaveError(null);
     if (isReal) {
-      setStats(INITIAL_STATS);
+      setStats(initialStats);
       setStarted(false);
       setRunId((r) => r + 1);
     }
@@ -177,11 +180,15 @@ export default function GamePlayer({ game }: { game: Game }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            <div className="v">
+              {lives === undefined ? "—" : "♥ ".repeat(lives).trim() || "—"}
+            </div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
-            <div className="v">{String(level).padStart(2, "0")}</div>
+            <div className="v">
+              {level === undefined ? "—" : String(level).padStart(2, "0")}
+            </div>
           </div>
         </div>
         <div className="hud-actions">
@@ -236,13 +243,13 @@ export default function GamePlayer({ game }: { game: Game }) {
                     lineHeight: 2,
                   }}
                 >
-                  ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P PAUSA
+                  {entry?.controls}
                 </div>
                 <div
                   className="pixel neon-yellow"
                   style={{ fontSize: 13, marginTop: 20 }}
                 >
-                  PULSA ESPACIO PARA EMPEZAR
+                  PULSA {entry?.startKey} PARA EMPEZAR
                 </div>
                 {isTouch && (
                   <div
