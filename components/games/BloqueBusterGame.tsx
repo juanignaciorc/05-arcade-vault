@@ -1,0 +1,85 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { H, W } from "@/lib/bloque-buster/constants";
+import {
+  createBloqueBusterGame,
+  type BloqueBusterGame as Engine,
+} from "@/lib/bloque-buster/engine";
+import type { PlayableGameProps } from "./types";
+
+const CANVAS_STYLE: React.CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  display: "block",
+  width: "100%",
+  height: "100%",
+};
+
+export default function BloqueBusterGame({
+  paused,
+  runId,
+  onStats,
+  onStart,
+  onGameOver,
+  onPauseToggle,
+}: PlayableGameProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<Engine | null>(null);
+  const pausedRef = useRef(paused);
+  const runIdRef = useRef(runId);
+
+  // Latest callbacks, so the engine never holds stale closures.
+  const callbacksRef = useRef({ onStats, onStart, onGameOver, onPauseToggle });
+  useEffect(() => {
+    callbacksRef.current = { onStats, onStart, onGameOver, onPauseToggle };
+  });
+
+  // Create the engine on mount, destroy it on unmount (also when Activity hides the route).
+  // Safe with Strict Mode's mount → unmount → mount: each mount gets its own engine.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    // Logical 800×600, backing store multiplied by devicePixelRatio (max 2) for sharpness.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+
+    const engine = createBloqueBusterGame(canvas, {
+      onStats: (s) => callbacksRef.current.onStats(s),
+      onStart: () => callbacksRef.current.onStart(),
+      onGameOver: (score) => callbacksRef.current.onGameOver(score),
+      onPauseToggle: () => callbacksRef.current.onPauseToggle(),
+    });
+    engine.setPaused(pausedRef.current);
+    engineRef.current = engine;
+
+    return () => {
+      engine.destroy();
+      engineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    engineRef.current?.setPaused(paused);
+  }, [paused]);
+
+  useEffect(() => {
+    if (runIdRef.current === runId) return;
+    runIdRef.current = runId;
+    engineRef.current?.reset();
+  }, [runId]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={W}
+      height={H}
+      style={CANVAS_STYLE}
+      role="img"
+      aria-label="Partida de BLOQUE BUSTER"
+    />
+  );
+}
