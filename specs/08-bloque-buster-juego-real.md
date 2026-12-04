@@ -253,7 +253,7 @@ lib/supabase/database.types.ts          (regenerado; sin cambios esperados)
 5. Añadir al motor el dibujo neón: paleta, pelota, bloques con brillo y glow, y explosiones en fragmentos. `npm run build` pasa.
 6. Crear `components/games/BloqueBusterGame.tsx` (misma estructura que `AsteroidsGame.tsx`) y la entrada `bloque-buster` en el registro. `npm run build` y `npm run lint` pasan.
 7. Crear la migración y aplicarla con `npx supabase db push`. `npx supabase migration list --remote` la muestra aplicada, `npm run db:types` no produce diff y `get_advisors` (security) no reporta alertas nuevas.
-8. Verificar en el navegador todos los criterios de aceptación en `/games/bloque-buster/play`, `/games/bloque-buster`, `/hall-of-fame`, `/games/rocas/play`, `/games/tetris/play` y un simulado (p. ej. `/games/serpentina/play`). `npm run build` y `npm run lint` pasan.
+8. Verificar en el navegador todos los criterios de aceptación en `/games/bloque-buster/play`, `/games/bloque-buster`, `/hall-of-fame`, `/games/rocas/play`, `/games/tetris/play` y un simulado (p. ej. `/games/snake/play`). `npm run build` y `npm run lint` pasan.
 
 ## Acceptance criteria
 
@@ -283,7 +283,7 @@ lib/supabase/database.types.ts          (regenerado; sin cambios esperados)
 - [x] El juego se ve nítido y en 4:3 a 1440 px y a 375 px de ancho, con los bloques sin deformar.
 - [x] Con la emulación táctil de DevTools, la pantalla de inicio muestra `ESTE JUEGO REQUIERE TECLADO`.
 - [x] `/games/rocas/play` y `/games/tetris/play` se ven y se comportan igual que antes.
-- [x] Un juego simulado (p. ej. `/games/serpentina/play`) sigue igual: la puntuación sube sola y aparece `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`.
+- [x] Un juego simulado (p. ej. `/games/snake/play`) sigue igual: la puntuación sube sola y aparece `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`.
 - [x] `npx supabase migration list --remote` muestra la migración aplicada. `select id, accepts_scores from games order by sort_order` da `true` solo en `bloque-buster`, `tetris` y `rocas`.
 - [x] `npm run db:types` no produce cambios en `git diff`.
 - [x] `get_advisors` (security) no reporta alertas nuevas.

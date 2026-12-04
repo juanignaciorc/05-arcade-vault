@@ -40,7 +40,7 @@ export const FEATURES: Feature[] = [
   {
     icon: "GAMEPAD",
     title: "JUEGOS CLÁSICOS",
-    desc: "Bloque Buster, Tetris, Serpentina y muchos más. Los mejores arcades de todos los tiempos en un solo lugar.",
+    desc: "Block Buster, Tetris, Snake y muchos más. Los mejores arcades de todos los tiempos en un solo lugar.",
     color: "cyan",
   },
   {
@@ -103,14 +103,14 @@ export const RECENT_SCORES: RecentScore[] = [
   },
   {
     player: "GLITCHA",
-    game: "Bloque Buster",
+    game: "Block Buster",
     score: 28450,
     ago: "hace 18 min",
     color: "cyan",
   },
   {
     player: "ARKADYA",
-    game: "Serpentina",
+    game: "Snake",
     score: 7820,
     ago: "hace 24 min",
     color: "green",

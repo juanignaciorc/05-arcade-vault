@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { H, W } from "@/lib/bloque-buster/constants";
+import { H, W } from "@/lib/block-buster/constants";
 import {
-  createBloqueBusterGame,
-  type BloqueBusterGame as Engine,
-} from "@/lib/bloque-buster/engine";
+  createBlockBusterGame,
+  type BlockBusterGame as Engine,
+} from "@/lib/block-buster/engine";
 import type { PlayableGameProps } from "./types";
 
 const CANVAS_STYLE: React.CSSProperties = {
@@ -16,7 +16,7 @@ const CANVAS_STYLE: React.CSSProperties = {
   height: "100%",
 };
 
-export default function BloqueBusterGame({
+export default function BlockBusterGame({
   paused,
   runId,
   onStats,
@@ -46,7 +46,7 @@ export default function BloqueBusterGame({
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
 
-    const engine = createBloqueBusterGame(canvas, {
+    const engine = createBlockBusterGame(canvas, {
       onStats: (s) => callbacksRef.current.onStats(s),
       onStart: () => callbacksRef.current.onStart(),
       onGameOver: (score) => callbacksRef.current.onGameOver(score),
@@ -79,7 +79,7 @@ export default function BloqueBusterGame({
       height={H}
       style={CANVAS_STYLE}
       role="img"
-      aria-label="Partida de BLOQUE BUSTER"
+      aria-label="Partida de BLOCK BUSTER"
     />
   );
 }

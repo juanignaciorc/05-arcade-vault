@@ -2,10 +2,10 @@
 
 const GAMES = [
   {
-    id: "bloque-buster",
-    title: "BLOQUE BUSTER",
+    id: "block-buster",
+    title: "BLOCK BUSTER",
     short: "Rebota la pelota y destruye muros de neón.",
-    long: "Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de bloques cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará tu racha?",
+    long: "Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de blockss cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará tu racha?",
     cat: "ARCADE",
     cover: "cover-bricks",
     color: "cyan",
@@ -13,8 +13,8 @@ const GAMES = [
     plays: "12.4K",
   },
   {
-    id: "caida",
-    title: "CAÍDA",
+    id: "tetris",
+    title: "TETRIS",
     short: "Encaja las piezas antes de que el techo te aplaste.",
     long: "Piezas geométricas descienden desde la oscuridad. Rótalas, encástralas y limpia líneas para sobrevivir. La velocidad aumenta sin piedad cada 10 líneas.",
     cat: "PUZZLE",
@@ -24,8 +24,8 @@ const GAMES = [
     plays: "31.8K",
   },
   {
-    id: "serpentina",
-    title: "SERPENTINA",
+    id: "snake",
+    title: "SNAKE",
     short: "Crece sin morder tu propia cola.",
     long: "Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz. Un movimiento en falso y se devora a sí misma.",
     cat: "ARCADE",

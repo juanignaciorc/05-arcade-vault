@@ -15,13 +15,13 @@ create table public.games (
 );
 
 insert into public.games (id, title, short, long, cat, cover, color, accepts_scores, sort_order) values
-  ('bloque-buster', 'BLOQUE BUSTER', 'Rebota la pelota y destruye muros de neón.',
-   'Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de bloques cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará tu racha?',
+  ('block-buster', 'BLOCK BUSTER', 'Rebota la pelota y destruye muros de neón.',
+   'Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de blocks cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará tu racha?',
    'ARCADE', 'cover-bricks', 'cyan', false, 1),
   ('caida', 'CAÍDA', 'Encaja las piezas antes de que el techo te aplaste.',
    'Piezas geométricas descienden desde la oscuridad. Rótalas, encástralas y limpia líneas para sobrevivir. La velocidad aumenta sin piedad cada 10 líneas.',
    'PUZZLE', 'cover-tetro', 'magenta', false, 2),
-  ('serpentina', 'SERPENTINA', 'Crece sin morder tu propia cola.',
+  ('snake', 'SNAKE', 'Crece sin morder tu propia cola.',
    'Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz. Un movimiento en falso y se devora a sí misma.',
    'ARCADE', 'cover-snake', 'green', false, 3),
   ('gloton', 'GLOTÓN', 'Devora puntos y escapa de los fantasmas.',

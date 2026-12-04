@@ -10,7 +10,7 @@ insert into public.games (id, title, short, long, cat, cover, color, accepts_sco
   ('tetris', 'TETRIS', 'Encaja las piezas antes de que el techo te aplaste.',
    'El clásico de piezas que caen. Rótalas, encástralas y limpia líneas para sobrevivir. La velocidad aumenta sin piedad cada 10 líneas.',
    'PUZZLE', 'cover-tetro', 'magenta', true, 2),
-  ('serpentina', 'SERPENTINA', 'Crece sin morder tu propia cola.',
+  ('snake', 'SNAKE', 'Crece sin morder tu propia cola.',
    'Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz. Un movimiento en falso y se devora a sí misma.',
    'ARCADE', 'cover-snake', 'green', false, 3),
   ('gloton', 'GLOTÓN', 'Devora puntos y escapa de los fantasmas.',

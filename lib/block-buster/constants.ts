@@ -1,4 +1,4 @@
-// BLOQUE BUSTER constants. Game rules are copied value by value from
+// BLOCK BUSTER constants. Game rules are copied value by value from
 // references/started-games/04-arkanoid/game.js; colors are the Vault's (SPEC 08).
 
 /** Fixed logical canvas size (4:3, like .crt-screen) — same as the original. */
