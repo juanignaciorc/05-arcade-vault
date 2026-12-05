@@ -7,7 +7,7 @@ Historial de sugerencias de juegos para Arcade Vault. Leer al empezar, actualiza
 ## Estado del catálogo (última revisión: 2026-12-04)
 
 - Reales (con leaderboard): `rocas` (SPEC 05), `tetris` (SPEC 07), `block-buster` (SPEC 08), `snake` (SPEC 09).
-- Simulados (candidatos a convertir): `gloton`, `invasores`, `ranaria`, `duelo-pixel`.
+- Simulados (candidatos a convertir): ninguno desde SPEC 16 (`gloton`, el último, en curso). Los próximos juegos son diseños nuevos.
 - Fuentes para portar en `references/started-games/`: 02-asteroids (→ rocas), 03-tetris (→ tetris), 04-arkanoid (→ block-buster). Todas ya portadas: no quedan fuentes para portar, todo candidato nuevo es "convertir simulado" o "diseño nuevo".
 
 ## Registro de sugerencias
@@ -17,7 +17,7 @@ Historial de sugerencias de juegos para Arcade Vault. Leer al empezar, actualiza
 | 2026-12-04 | `invasores`   | SHOOTER · fixed shooter por oleadas      | 26           | en curso | SPEC 14 (variante MAREA), PR https://github.com/juanignaciorc/05-arcade-vault/pull/25 — 2026-12-05                           |
 | 2026-12-04 | `ranaria`     | ARCADE · cruce de carriles con timer     | 24           | sugerido | Convertir simulado. Sería 3er ARCADE real. Costo M                                                                           |
 | 2026-12-04 | `duelo-pixel` | VERSUS · paletas vs CPU                  | 22           | en curso | SPEC 15 (escalera de rivales CPU, sin 2 jugadores), PR https://github.com/juanignaciorc/05-arcade-vault/pull/26 — 2026-12-05 |
-| 2026-12-04 | `gloton`      | ARCADE · maze-chase                      | 21           | sugerido | IA de perseguidores + laberinto propio = costo L; riesgo de parecerse a un comercial icónico                                 |
+| 2026-12-04 | `gloton`      | ARCADE · maze-chase                      | 21           | en curso | SPEC 16 (laberinto propio con semilla, anillo + rombos, 4 IA sin nombres), PR https://github.com/juanignaciorc/05-arcade-vault/pull/27 — 2026-12-05 |
 | 2026-12-04 | `orbita`      | ARCADE · salto entre órbitas (1 botón)   | 29           | sugerido | Diseño nuevo. Mejor de ARCADE. Costo S                                                                                       |
 | 2026-12-04 | `rotor`       | PUZZLE · anillo rotatorio de colores     | 28           | sugerido | Diseño nuevo. Mejor de PUZZLE. Costo M                                                                                       |
 | 2026-12-04 | `empuje`      | VERSUS · sumo de discos vs oleadas CPU   | 28           | sugerido | Diseño nuevo. Mejor de VERSUS (supera a duelo-pixel). Costo M                                                                |

@@ -1,6 +1,6 @@
 # SPEC 16 — GLOTÓN jugable: persecución en un laberinto propio con núcleos que invierten los papeles, skins, mando táctil y leaderboard real
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07, SPEC 10, SPEC 11, SPEC 12, SPEC 14, SPEC 15
 > **Date:** 2026-12-05
 > **Objective:** Crear GLOTÓN, un juego de persecución en un laberinto original en el que un anillo glotón recorre los pasillos comiendo puntos mientras cuatro espectros lo cazan, con núcleos que por unos segundos los vuelven vulnerables, y montarlo en `/games/gloton/play` como octavo juego real del Reproductor, con sus 3 skins, mando táctil y puntuaciones guardadas en el leaderboard.
@@ -322,32 +322,32 @@ supabase/migrations/<timestamp>_gloton_accepts_scores.sql (nuevo)
 
 ## Acceptance criteria
 
-- [ ] `npm run build` y `npm run lint` terminan sin errores.
-- [ ] `/games/gloton/play` muestra el laberinto con contorno violeta, los puntos, los 4 núcleos en las esquinas, el anillo amarillo del glotón y los 4 rombos en la guarida, más la pantalla de inicio con `← ↑ → ↓ / WASD MOVER · P PAUSA` y `PULSA ESPACIO PARA EMPEZAR`.
-- [ ] Nada se mueve hasta pulsar ESPACIO; tras 1 s los espectros empiezan a salir de la guarida, uno cada 4 s.
-- [ ] El HUD muestra `Puntuación` 0, `Vidas` 3 y `Nivel` `01`.
-- [ ] Las flechas y `WASD` mueven al glotón por los pasillos: gira en los cruces (también si se pulsa antes de llegar), no atraviesa paredes, se detiene contra una pared e invierte el sentido al instante. El túnel de la fila central lo lleva al otro lado.
-- [ ] Cada punto suma 10 y desaparece; cada núcleo suma 50 y vuelve vulnerables a los espectros (color `fear`, más lentos, parpadeo al final).
-- [ ] Comer espectros vulnerables suma 200, 400, 800 y 1600 con el mismo núcleo; el espectro comido reaparece en la guarida y vuelve a salir a los 3 s.
-- [ ] Chocar con un espectro normal resta 1 en `Vidas`, el anillo se encoge y todos vuelven a su posición; los puntos comidos siguen comidos.
-- [ ] Al comer todo, las paredes parpadean, se suma `1000 × nivel`, `Nivel` sube en 1 y el laberinto se rellena.
-- [ ] Cada 10.000 puntos `Vidas` sube en 1, hasta 5.
-- [ ] Los cuatro espectros se comportan distinto (cazador, emboscador, espejo, errante) y alternan dispersión y caza.
-- [ ] Al perder la última vida se abre `FIN DEL JUEGO`; ESPACIO no reinicia la partida.
-- [ ] El canvas no dibuja puntuación, vidas, nivel, `PAUSA` ni `GAME OVER`.
-- [ ] Las flechas y ESPACIO no hacen scroll.
-- [ ] `PAUSA`, `P` y `Escape` congelan y reanudan sin saltos; cambiar de pestaña deja `EN PAUSA`.
-- [ ] `FIN` abre el modal con la puntuación actual; en el modal se escriben iniciales (incluidas `W`, `A`, `S`, `D`) sin mover al glotón.
-- [ ] `JUGAR DE NUEVO` vuelve a la pantalla de inicio con `Puntuación` 0, `Vidas` 3, `Nivel` `01` y el laberinto lleno.
-- [ ] Navegar a `/games` y volver da una partida nueva sin errores en consola; recargar no da warnings de hidratación.
-- [ ] Nítido y en 4:3 a 1440 px y 375 px de ancho.
-- [ ] El selector de skin ofrece CLÁSICO, NEÓN y RETRO; cambiar de skin en plena partida no la reinicia y persiste al recargar (`av:skin:gloton`).
-- [ ] La cabecera de `lib/gloton/skins.ts` registra los ratios medidos y cumplen los mínimos; `engine.ts` y `entities.ts` no contienen literales de color.
-- [ ] En emulación móvil aparece el mando con la cruz `▲ ◀ ▼ ▶`; tocar la pantalla de inicio empieza la partida y cada botón cambia la dirección.
-- [ ] Los otros 7 juegos reales se comportan igual que antes. Ya no queda ningún juego simulado en el catálogo; el modo demo sigue en el código para ids sin motor.
-- [ ] La migración aparece en `list_migrations`; `select id, accepts_scores from games where id = 'gloton'` da `true`; textos, cover, color, categoría y `sort_order` 4 no cambian.
-- [ ] `get_advisors` (security) no reporta alertas nuevas.
-- [ ] Tras guardar una puntuación aparece en `/games/gloton` y en la pestaña GLOTÓN de `/hall-of-fame`.
+- [x] `npm run build` y `npm run lint` terminan sin errores.
+- [x] `/games/gloton/play` muestra el laberinto con contorno violeta, los puntos, los 4 núcleos en las esquinas, el anillo amarillo del glotón y los 4 rombos en la guarida, más la pantalla de inicio con `← ↑ → ↓ / WASD MOVER · P PAUSA` y `PULSA ESPACIO PARA EMPEZAR`.
+- [x] Nada se mueve hasta pulsar ESPACIO; tras 1 s los espectros empiezan a salir de la guarida, uno cada 4 s.
+- [x] El HUD muestra `Puntuación` 0, `Vidas` 3 y `Nivel` `01`.
+- [x] Las flechas y `WASD` mueven al glotón por los pasillos: gira en los cruces (también si se pulsa antes de llegar), no atraviesa paredes, se detiene contra una pared e invierte el sentido al instante. El túnel de la fila central lo lleva al otro lado.
+- [x] Cada punto suma 10 y desaparece; cada núcleo suma 50 y vuelve vulnerables a los espectros (color `fear`, más lentos, parpadeo al final).
+- [x] Comer espectros vulnerables suma 200, 400, 800 y 1600 con el mismo núcleo; el espectro comido reaparece en la guarida y vuelve a salir a los 3 s.
+- [x] Chocar con un espectro normal resta 1 en `Vidas`, el anillo se encoge y todos vuelven a su posición; los puntos comidos siguen comidos.
+- [x] Al comer todo, las paredes parpadean, se suma `1000 × nivel`, `Nivel` sube en 1 y el laberinto se rellena.
+- [x] Cada 10.000 puntos `Vidas` sube en 1, hasta 5. _(verificado en la simulación en Node con el umbral reducido: 3→4→5 y se queda en 5)_
+- [x] Los cuatro espectros se comportan distinto (cazador, emboscador, espejo, errante) y alternan dispersión y caza.
+- [x] Al perder la última vida se abre `FIN DEL JUEGO`; ESPACIO no reinicia la partida.
+- [x] El canvas no dibuja puntuación, vidas, nivel, `PAUSA` ni `GAME OVER`.
+- [x] Las flechas y ESPACIO no hacen scroll.
+- [x] `PAUSA`, `P` y `Escape` congelan y reanudan sin saltos; cambiar de pestaña deja `EN PAUSA`.
+- [x] `FIN` abre el modal con la puntuación actual; en el modal se escriben iniciales (incluidas `W`, `A`, `S`, `D`) sin mover al glotón.
+- [x] `JUGAR DE NUEVO` vuelve a la pantalla de inicio con `Puntuación` 0, `Vidas` 3, `Nivel` `01` y el laberinto lleno.
+- [x] Navegar a `/games` y volver da una partida nueva sin errores en consola; recargar no da warnings de hidratación.
+- [x] Nítido y en 4:3 a 1440 px y 375 px de ancho.
+- [x] El selector de skin ofrece CLÁSICO, NEÓN y RETRO; cambiar de skin en plena partida no la reinicia y persiste al recargar (`av:skin:gloton`).
+- [x] La cabecera de `lib/gloton/skins.ts` registra los ratios medidos y cumplen los mínimos; `engine.ts` y `entities.ts` no contienen literales de color.
+- [x] En emulación móvil aparece el mando con la cruz `▲ ◀ ▼ ▶`; tocar la pantalla de inicio empieza la partida y cada botón cambia la dirección.
+- [x] Los otros 7 juegos reales se comportan igual que antes. Ya no queda ningún juego simulado en el catálogo; el modo demo sigue en el código para ids sin motor.
+- [x] La migración aparece en `list_migrations`; `select id, accepts_scores from games where id = 'gloton'` da `true`; textos, cover, color, categoría y `sort_order` 4 no cambian.
+- [x] `get_advisors` (security) no reporta alertas nuevas.
+- [ ] Tras guardar una puntuación aparece en `/games/gloton` y en la pestaña GLOTÓN de `/hall-of-fame`. _(no verificado: no se guardan puntuaciones de prueba en la base real; el modal muestra el guardado real, sin modo demo)_
 
 ## Decisions
 

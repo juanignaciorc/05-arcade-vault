@@ -10,7 +10,7 @@ Implemented so far (see `specs/01`–`15`):
 
 - Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth (auth is **visual only** — no session is created).
 - Game catalog and leaderboard read from Supabase.
-- Seven real, playable games with saved scores: **ROCAS** (`rocas`, asteroids), **TETRIS** (`tetris`), **BLOCK BUSTER** (`block-buster`, breakout), **SNAKE** (`snake`), **RANARIA** (`ranaria`, road-and-river crossing, `lib/ranaria/`) and **INVASORES** (`invasores`, fixed shooter whose descending formation is pushed back by hits, `lib/invasores/`, SPEC 14) and **DUELO PIXEL** (`duelo-pixel`, paddle duel against a ladder of CPU rivals, `lib/duelo-pixel/`, SPEC 15). The rest of the catalog (`gloton`) is still a simulated match that cannot save scores.
+- Eight real, playable games with saved scores: **ROCAS** (`rocas`, asteroids), **TETRIS** (`tetris`), **BLOCK BUSTER** (`block-buster`, breakout), **SNAKE** (`snake`), **RANARIA** (`ranaria`, road-and-river crossing, `lib/ranaria/`) and **INVASORES** (`invasores`, fixed shooter whose descending formation is pushed back by hits, `lib/invasores/`, SPEC 14) and **DUELO PIXEL** (`duelo-pixel`, paddle duel against a ladder of CPU rivals, `lib/duelo-pixel/`, SPEC 15) and **GLOTÓN** (`gloton`, maze chase with power cores in an original maze, `lib/gloton/`, SPEC 16). No simulated games remain in the catalog; `GamePlayer` still falls back to a demo match for ids without an engine.
 
 UI copy and specs are in Spanish; code, identifiers and comments are in English. Game names use English: always "snake"/"SNAKE", never "serpentina"; "block" not "bloque".
 
