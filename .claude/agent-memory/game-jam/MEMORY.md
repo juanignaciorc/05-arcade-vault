@@ -1,0 +1,1 @@
+- [Historial de jams](jam-history.md) — jams, ids usados (invasores-marea/croma/lanza 2026-12-04), favorito, descartes y estado

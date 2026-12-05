@@ -36,6 +36,12 @@ Skills installed in this repo (`.claude/skills/`, mirrored in `.agents/skills/`;
 - `/spec-impl <NN-spec-name>` — implements an **Approved** spec step by step. Behavior is configured in `specs/.spec-config.yml` (`AutoCreateBranch: true` → creates `spec-NN-slug` branch; `AutoCommitSteps: false` → never commits on its own).
 - `/add-game` — project-specific skill to port a game from `references/started-games/` (or design a new original one) into the Vault with a real leaderboard. It writes the game's spec, gets it approved, then implements it following the ROCAS pattern. Its `references/` folder holds the integration contract, leaderboard steps and spec skeleton — use this skill whenever a game is added or connected to the ranking.
 
+Subagents (`.claude/agents/`):
+
+- `game-planner` — plans and decides which game to add next (reads the catalog, `references/implemented-games.md`, `specs/` and `references/started-games/`; scores 3–5 candidates and recommends one, ending with `/add-game <id>`). Writes no code or specs. Keeps a persistent memory of past suggestions in `.claude/agent-memory/game-planner/MEMORY.md` (never re-proposes discarded/implemented games) and maintains the human-facing to-do `references/game-suggestions-todo.md` (Pendientes / En curso / Hechos / Descartados). Both files must stay in sync; commit them.
+- `game-jam` — given a theme, designs 3 original games and writes, for each, `specs/game-jam/<game-id>/spec.md` (technical spec in the SPEC 07–09 format, `Status: Draft`, unnumbered) and `diseno.md` (game design doc), plus an index in `specs/game-jam/README.md`. Writes no code. A chosen game goes to `/add-game <id>`, which turns it into a numbered spec.
+- `skin-designer` — audits that every playable game (ids in `PLAYABLE_GAMES`) has at least 3 skins — `classic` (default, the current `COLORS`), `neon`, `retro` — in `lib/<game>/skins.ts`, and that each passes measured WCAG contrast minimums on a dark background. While no skin system exists it writes the spec (`specs/NN-skins-por-juego.md`, Draft) instead of code; once it exists it fixes palettes only inside `skins.ts`. Memory in `.claude/agent-memory/skin-designer/MEMORY.md`.
+
 ## SKills
 
 Usa siempre /frontend-design para hacer interfaces de usuario
@@ -73,7 +79,7 @@ Supabase clients read env vars inside the function, never at module level, so `n
 
 - `/` home landing · `/games` library (category filter) · `/games/[id]` detail + leaderboard · `/games/[id]/play` player · `/hall-of-fame` · `/about` (contact form → `app/about/actions.ts`, Resend, honeypot field) · `/auth` (visual only).
 - `/games/[id]` pages use `generateStaticParams` from the catalog.
-(see `references/implemented-games.md`) when you need to check which games are implemented and how to implement new ones.
+  (see `references/implemented-games.md`) when you need to check which games are implemented and how to implement new ones.
 
 ### Data layer (`lib/`)
 

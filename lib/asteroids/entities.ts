@@ -1,17 +1,9 @@
 // Game entities ported from references/started-games/02-asteroids/game.js.
 // Gameplay values are unchanged; draw() receives the context instead of using a global,
-// and strokes use the Vault neon palette.
+// and strokes use the active skin (./skins.ts).
 
-import {
-  COLORS,
-  GLOW_BLUR,
-  H,
-  POWERUP_TTL,
-  RADII,
-  SPEEDS,
-  TRIPLE_SPREAD,
-  W,
-} from "./constants";
+import { H, POWERUP_TTL, RADII, SPEEDS, TRIPLE_SPREAD, W } from "./constants";
+import type { AsteroidsSkin } from "./skins";
 
 export type KeyState = Readonly<Record<string, boolean>>;
 export type AsteroidSize = 1 | 2 | 3;
@@ -27,9 +19,9 @@ export const rand = (min: number, max: number) =>
 export const randInt = (min: number, max: number) =>
   Math.floor(rand(min, max + 1));
 
-function glow(ctx: CanvasRenderingContext2D, color: string) {
+function glow(ctx: CanvasRenderingContext2D, color: string, blur: number) {
   ctx.shadowColor = color;
-  ctx.shadowBlur = GLOW_BLUR;
+  ctx.shadowBlur = blur;
 }
 
 // ── Bullet ────────────────────────────────────────────────────────────────────
@@ -57,8 +49,8 @@ export class Bullet {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = COLORS.bullet;
+  draw(ctx: CanvasRenderingContext2D, skin: AsteroidsSkin) {
+    ctx.fillStyle = skin.bullet;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -115,12 +107,12 @@ export class Asteroid {
     ];
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, skin: AsteroidsSkin) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
-    glow(ctx, COLORS.asteroid);
-    ctx.strokeStyle = COLORS.asteroid;
+    glow(ctx, skin.asteroid, skin.glow ?? 0);
+    ctx.strokeStyle = skin.asteroid;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
     ctx.beginPath();
@@ -159,22 +151,22 @@ export class PowerUp {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, skin: AsteroidsSkin) {
     // Blink during the last 2 seconds
     if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
     const pulse = 0.85 + Math.sin(performance.now() / 150) * 0.15;
     const r = this.radius * pulse;
 
     ctx.save();
-    glow(ctx, COLORS.powerUp);
+    glow(ctx, skin.powerUp, skin.glow ?? 0);
     ctx.translate(this.x, this.y);
     ctx.save();
     ctx.rotate(Math.PI / 4);
-    ctx.strokeStyle = COLORS.powerUp;
+    ctx.strokeStyle = skin.powerUp;
     ctx.lineWidth = 2;
     ctx.strokeRect(-r, -r, r * 2, r * 2);
     ctx.restore();
-    ctx.fillStyle = COLORS.powerUp;
+    ctx.fillStyle = skin.powerUp;
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -255,7 +247,7 @@ export class Ship {
     return [new Bullet(ox, oy, this.angle)];
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, skin: AsteroidsSkin) {
     if (this.dead) return;
     // Blink during respawn invincibility
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0)
@@ -264,8 +256,8 @@ export class Ship {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    glow(ctx, COLORS.ship);
-    ctx.strokeStyle = COLORS.ship;
+    glow(ctx, skin.ship, skin.glow ?? 0);
+    ctx.strokeStyle = skin.ship;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
 
@@ -280,12 +272,12 @@ export class Ship {
 
     // Thruster flame
     if (this.thrusting && Math.random() > 0.35) {
-      glow(ctx, COLORS.flame);
+      glow(ctx, skin.flame, skin.glow ?? 0);
       ctx.beginPath();
       ctx.moveTo(-8, -4);
       ctx.lineTo(-8 - rand(6, 14), 0);
       ctx.lineTo(-8, 4);
-      ctx.strokeStyle = COLORS.flame;
+      ctx.strokeStyle = skin.flame;
       ctx.stroke();
     }
 
@@ -321,13 +313,16 @@ export class Particle {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, skin: AsteroidsSkin) {
     const alpha = this.ttl / this.life;
-    ctx.strokeStyle = `rgba(${COLORS.particle}, ${alpha.toFixed(2)})`;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = skin.particle;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(this.x, this.y);
     ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
     ctx.stroke();
+    ctx.restore();
   }
 }

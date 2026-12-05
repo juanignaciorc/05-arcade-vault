@@ -1,0 +1,41 @@
+# Juegos y sus skins (temas)
+
+_Última actualización: 2026-12-05 · mantenido por el agente `skin-designer`_
+
+Todo juego **jugable** (registrado en `PLAYABLE_GAMES`, `components/games/registry.ts`) debe tener al menos 3 skins y todas deben verse bien en modo oscuro:
+
+- `classic` — **CLÁSICO** (default): la paleta actual del juego (`COLORS` en `lib/<game>/constants.ts`).
+- `neon` — **NEÓN**: paleta del Vault saturada con glow.
+- `retro` — **RETRO**: paleta limitada (4–6 colores), tonos fósforo/CRT, sin glow.
+
+Las paletas viven en `lib/<game>/skins.ts`. Los mínimos de contraste están en `.claude/agents/skin-designer.md` (sección 4).
+
+Estados: `ok` (existe y pasó el contraste medido) · `falta` · `contraste-bajo` · `pendiente-spec`.
+
+## Estado actual
+
+> Sistema de skins implementado (SPEC 10, rama `spec-10-skins-por-juego`, sin commitear): contrato en `lib/skins.ts`, selector en `components/SkinPicker.tsx`. Piloto **ROCAS** con sus 3 skins medidas. TETRIS, BLOCK BUSTER y SNAKE: pendientes de una spec siguiente.
+
+| Juego                         | Motor               | classic        | neon  | retro | Contraste peor caso                                             | Notas                                                                                                                                                                                           |
+| ----------------------------- | ------------------- | -------------- | ----- | ----- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ROCAS (`rocas`)               | `lib/asteroids/`    | ok             | ok    | ok    | neon power-up/llama `#ff006e` sobre `#0a0a0f` = 5,15:1 (mín. 4,5:1) | classic: partículas `#ff006e` 5,48:1 (sobre el rango de decoración), excepción aceptada por fidelidad 1:1. retro: verde fósforo, 5 colores, pares separados por luminancia (mín. 1,51:1). Sin colores hardcodeados en el motor. |
+| TETRIS (`tetris`)             | `lib/tetris/`       | pendiente-spec | falta | falta | —                                                               | sin `skins.ts`                                                                                                                                                                                  |
+| BLOCK BUSTER (`block-buster`) | `lib/block-buster/` | pendiente-spec | falta | falta | —                                                               | sin `skins.ts`                                                                                                                                                                                  |
+| SNAKE (`snake`)               | `lib/snake/`        | pendiente-spec | falta | falta | —                                                               | sin `skins.ts`                                                                                                                                                                                  |
+
+## Juegos jugables a cubrir
+
+| Juego                         | Motor               | Paleta base                                   |
+| ----------------------------- | ------------------- | --------------------------------------------- |
+| ROCAS (`rocas`)               | `lib/asteroids/`    | `lib/asteroids/skins.ts` (migrada, SPEC 10)   |
+| TETRIS (`tetris`)             | `lib/tetris/`       | `lib/tetris/constants.ts` (`COLORS`)          |
+| BLOCK BUSTER (`block-buster`) | `lib/block-buster/` | `lib/block-buster/constants.ts` (`COLORS`)    |
+| SNAKE (`snake`)               | `lib/snake/`        | `lib/snake/constants.ts` (`COLORS`)           |
+
+Los juegos simulados (`gloton`, `invasores`, `ranaria`, `duelo-pixel`) no necesitan skins hasta que se vuelvan jugables.
+
+## Historial
+
+- 2026-12-05: archivo creado. Sin skins implementadas.
+- 2026-12-05: auditoría de ROCAS; escrita `specs/10-skins-por-juego.md` (Draft) con el sistema de skins y las 3 paletas de ROCAS. Sin código todavía.
+- 2026-12-05: SPEC 10 implementada; re-medidas las paletas reales de `lib/asteroids/skins.ts`: coinciden con la spec y pasan. ROCAS → ok en las 3 skins.
