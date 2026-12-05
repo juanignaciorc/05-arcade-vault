@@ -23,6 +23,7 @@ export default function TetrisGame({
   onStart,
   onGameOver,
   onPauseToggle,
+  inputRef,
 }: PlayableGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -54,12 +55,15 @@ export default function TetrisGame({
     });
     engine.setPaused(pausedRef.current);
     engineRef.current = engine;
+    // Touch pad → engine (SPEC 11). Assigned with the engine so it never points to a destroyed one.
+    if (inputRef) inputRef.current = engine;
 
     return () => {
       engine.destroy();
       engineRef.current = null;
+      if (inputRef && inputRef.current === engine) inputRef.current = null;
     };
-  }, []);
+  }, [inputRef]);
 
   useEffect(() => {
     pausedRef.current = paused;

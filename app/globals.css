@@ -1078,6 +1078,8 @@ a {
 }
 .hud-actions {
   display: flex;
+  /* 4 buttons with MANDO (SPEC 11) must not overflow on phones. */
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -1106,6 +1108,8 @@ a {
 .crt-screen {
   position: relative;
   aspect-ratio: 4 / 3;
+  /* No double-tap zoom on the CRT (SPEC 11). */
+  touch-action: manipulation;
   background: #000;
   border-radius: 12px / 28px;
   overflow: hidden;
@@ -3084,6 +3088,288 @@ a {
 }
 @media (prefers-reduced-motion: reduce) {
   .skin-option {
+    transition: none;
+  }
+}
+
+/* MANDO toggle in the HUD: on = cyan border and text, like a lit switch. */
+.hud-actions .btn[aria-pressed="true"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+/* ===== touch pad (SPEC 11) =====
+   An arcade control deck: chamfered cyan keys for direction, round push-buttons for actions.
+   Pressed = sunk 2px + thicker border + lit inner ring (not color alone). */
+.touch-pad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  background: #050507;
+  border: 1px solid var(--line);
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+  /* No zoom, scroll, selection, callout or tap flash while playing. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-pad-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.touch-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  min-height: 60px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font-family: var(--pixel);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-btn-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transition:
+    transform 60ms ease,
+    box-shadow 90ms ease,
+    background-color 90ms ease;
+}
+
+/* Direction keys: chamfered, cyan. */
+.touch-btn-dir {
+  width: 60px;
+  height: 60px;
+}
+.touch-btn-dir .touch-btn-face {
+  font-size: 16px;
+  color: var(--cyan);
+  background: var(--bg-2);
+  border: 1px solid var(--cyan);
+  box-shadow:
+    0 3px 0 rgba(0, 245, 255, 0.28),
+    inset 0 0 0 3px #050507,
+    inset 0 0 0 4px rgba(0, 245, 255, 0.22);
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+}
+.touch-btn-dir[data-pressed] .touch-btn-face {
+  transform: translateY(2px);
+  border-width: 2px;
+  background: rgba(0, 245, 255, 0.16);
+  box-shadow:
+    0 1px 0 rgba(0, 245, 255, 0.28),
+    inset 0 0 14px rgba(0, 245, 255, 0.55);
+  text-shadow: 0 0 8px var(--cyan);
+}
+
+/* SNAKE: the four directions as a cross. */
+.touch-pad-dir.is-cross {
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  grid-template-rows: repeat(3, 60px);
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  gap: 4px;
+}
+.touch-pad-dir.is-cross .touch-btn-up {
+  grid-area: up;
+}
+.touch-pad-dir.is-cross .touch-btn-left {
+  grid-area: left;
+}
+.touch-pad-dir.is-cross .touch-btn-down {
+  grid-area: down;
+}
+.touch-pad-dir.is-cross .touch-btn-right {
+  grid-area: right;
+}
+/* No action cluster (SNAKE): the cross sits centered in the deck. */
+.touch-pad-dir:only-child {
+  margin: 0 auto;
+}
+
+/* TETRIS: ◀ ▶ on top, ▼ centered below. */
+.touch-pad-dir.is-tri {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-areas:
+    "left right"
+    "down down";
+  gap: 6px 10px;
+}
+.touch-pad-dir.is-tri .touch-btn-left {
+  grid-area: left;
+}
+.touch-pad-dir.is-tri .touch-btn-right {
+  grid-area: right;
+}
+.touch-pad-dir.is-tri .touch-btn-down {
+  grid-area: down;
+  justify-self: center;
+}
+
+/* Action buttons: round arcade push-buttons. Secondary yellow, the last (main) one magenta. */
+.touch-pad-act {
+  gap: 14px;
+}
+.touch-btn-act {
+  --btn: var(--yellow);
+  --btn-glow: rgba(245, 255, 0, 0.5);
+  width: 72px;
+  height: 72px;
+}
+.touch-btn-act:last-child {
+  --btn: var(--magenta);
+  --btn-glow: rgba(255, 0, 110, 0.55);
+  width: 80px;
+  height: 80px;
+}
+.touch-btn-act .touch-btn-face {
+  border-radius: 50%;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: var(--btn);
+  background: radial-gradient(circle at 50% 38%, #1a1a26, #08080c 70%);
+  border: 2px solid var(--btn);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--btn) 35%, transparent),
+    inset 0 0 0 4px #050507,
+    inset 0 0 0 5px color-mix(in srgb, var(--btn) 30%, transparent);
+}
+.touch-btn-act.touch-btn-thrust .touch-btn-face {
+  font-size: 16px;
+}
+.touch-btn-act[data-pressed] .touch-btn-face {
+  transform: translateY(3px);
+  border-width: 3px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--btn) 30%, #08080c),
+    #08080c 75%
+  );
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--btn) 35%, transparent),
+    0 0 18px var(--btn-glow),
+    inset 0 0 0 4px #050507,
+    inset 0 0 0 6px var(--btn);
+  text-shadow: 0 0 8px var(--btn);
+}
+
+/* Narrow phones: keep every button ≥ 56px and the deck on one row. */
+@media (max-width: 380px) {
+  .touch-pad {
+    padding: 12px;
+    gap: 10px;
+  }
+  .touch-pad-cluster,
+  .touch-pad-act {
+    gap: 6px;
+  }
+  .touch-btn-dir {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+  }
+  .touch-pad-dir.is-cross {
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(3, 56px);
+  }
+  .touch-btn-act {
+    width: 64px;
+    height: 64px;
+  }
+  .touch-btn-act:last-child {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* Landscape phones: the clusters flank the CRT, which is sized by the available height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .play-stage.has-pad {
+    display: grid;
+    /* Side columns fit the 3×56px cross; the CRT takes the rest, capped by the height left
+       under the sticky nav (66px) plus a 16px margin, so it is fully visible below the nav. */
+    grid-template-columns:
+      minmax(176px, 1fr) minmax(0, calc((100svh - 82px) * 4 / 3))
+      minmax(176px, 1fr);
+    grid-template-areas: "dir screen act";
+    align-items: center;
+    gap: 10px;
+  }
+  .play-stage.has-pad .crt {
+    grid-area: screen;
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .play-stage.has-pad .crt-bottom {
+    display: none;
+  }
+  .play-stage.has-pad .touch-pad {
+    display: contents;
+  }
+  .play-stage.has-pad .touch-pad-dir {
+    grid-area: dir;
+    justify-self: start;
+    margin: 0;
+  }
+  .play-stage.has-pad .touch-pad-dir.is-cross {
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(3, 56px);
+  }
+  .play-stage.has-pad .touch-pad-dir.is-cross .touch-btn {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+  }
+  .play-stage.has-pad .touch-pad-act {
+    grid-area: act;
+    justify-self: end;
+    flex-direction: column-reverse;
+  }
+  /* Landscape on phones: use the width, the HUD above is reachable by scrolling. */
+  .av-player:has(.play-stage.has-pad) {
+    max-width: none;
+    padding: 0 12px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-btn-face {
     transition: none;
   }
 }

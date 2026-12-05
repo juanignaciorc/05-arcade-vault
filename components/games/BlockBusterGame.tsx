@@ -14,6 +14,8 @@ const CANVAS_STYLE: React.CSSProperties = {
   display: "block",
   width: "100%",
   height: "100%",
+  // Dragging a finger on the canvas moves the paddle instead of scrolling the page (SPEC 11).
+  touchAction: "none",
 };
 
 export default function BlockBusterGame({
@@ -23,6 +25,7 @@ export default function BlockBusterGame({
   onStart,
   onGameOver,
   onPauseToggle,
+  inputRef,
 }: PlayableGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -54,12 +57,15 @@ export default function BlockBusterGame({
     });
     engine.setPaused(pausedRef.current);
     engineRef.current = engine;
+    // Touch pad → engine (SPEC 11). Assigned with the engine so it never points to a destroyed one.
+    if (inputRef) inputRef.current = engine;
 
     return () => {
       engine.destroy();
       engineRef.current = null;
+      if (inputRef && inputRef.current === engine) inputRef.current = null;
     };
-  }, []);
+  }, [inputRef]);
 
   useEffect(() => {
     pausedRef.current = paused;
