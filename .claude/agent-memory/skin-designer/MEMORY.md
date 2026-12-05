@@ -4,7 +4,7 @@ _Última actualización: 2026-12-05_
 
 ## Estado de skins por juego
 
-Sistema de skins: **implementado** (SPEC 10) — `lib/skins.ts`, `components/SkinPicker.tsx` en `GamePlayer`. Aplica modo 3.2 (corregir solo en `skins.ts`). TETRIS, BLOCK BUSTER y SNAKE siguen sin `skins.ts` (spec siguiente).
+Sistema de skins: **implementado** (SPEC 10) — `lib/skins.ts`, `components/SkinPicker.tsx` en `GamePlayer`. Aplica modo 3.2 (corregir solo en `skins.ts`). INVASORES nace con skins (SPEC 14). TETRIS, BLOCK BUSTER y SNAKE siguen sin `skins.ts` (spec siguiente).
 
 | Juego (id)                    | Motor               | classic        | neon  | retro |
 | ----------------------------- | ------------------- | -------------- | ----- | ----- |
@@ -13,11 +13,15 @@ Sistema de skins: **implementado** (SPEC 10) — `lib/skins.ts`, `components/Ski
 | BLOCK BUSTER (`block-buster`) | `lib/block-buster/` | pendiente-spec | falta | falta |
 | SNAKE (`snake`)               | `lib/snake/`        | pendiente-spec | falta | falta |
 | RANARIA (`ranaria`)           | `lib/ranaria/`      | ok             | ok    | ok    |
+| INVASORES (`invasores`)       | `lib/invasores/`    | ok             | ok    | ok    |
 
 ROCAS: re-medido 2026-12-05, sin cambios. Peor caso: neon `powerUp/flame #ff006e` sobre `#0a0a0f` = 5.15:1.
 Excepción aceptada: classic `particle #ff006e` = 5.48:1 (sobre rango decoración 1.5–3), por fidelidad 1:1; se desvanece con alfa.
 
 RANARIA (SPEC 12, rama `spec-12-ranaria-juego-real`, sin commitear): auditado 2026-12-05. 20 claves idénticas en las 3 skins, sin literales de color en `engine.ts`/`entities.ts`/`constants.ts`/`RanariaGame.tsx`, `setSkin` valida id y marca `needsDraw`. Ratios del comentario de cabecera coinciden con mi medición. Peor caso: neon `timerLow #ff006e` sobre bank `#061a10` = 4.71:1. Sin correcciones.
+
+INVASORES (SPEC 14, rama `spec-14-invasores-juego-real`): auditado 2026-12-05. 17 claves idénticas, sin literales de color en motor/bridge. Peor caso: classic `emitter #b026ff` sobre `#000` = 4.57:1. Corrección: retro `shield #9ff0a8 → #d8ffdb` (vs drone era 1.27:1 y 3°; ahora 1.57:1; retro baja a 6 colores). La tabla de paletas de la spec 14 quedó con el valor viejo.
+Pares justos INVASORES: classic drone/shield (#00ff88/#00f5ff) y neon drone/emitter (#00f5ff/#00ff88) pasan solo por tono (30°). neon emitterCore #ff006e sobre relleno 25% del emisor verde = 2.81:1 (no exigido; hue 179°).
 
 ## Notas técnicas
 
@@ -26,18 +30,21 @@ RANARIA (SPEC 12, rama `spec-12-ranaria-juego-real`, sin commitear): auditado 20
 - Script de contraste en el scratchpad (no en el repo). Roles ROCAS: ship=P(≥7), asteroid/powerUp/bullet/flame=E(≥4.5), particle=D(1.5–3).
 - Roles RANARIA (mínimos propios de spec 12): frog ≥7 vs background/road/river/bank; car/van/truck ≥4.5 vs road; log/lily ≥4.5 vs river; goal/goalFilled/timer/timerLow ≥4.5 vs bank; laneMark/reeds/splash 1.5–3; zonas lum ≤0.05. Extra que mido: goalFilled sobre relleno de meta (goal al 18% sobre bank), laneMark vs river (nenúfar hundido), frog vs log/lily (rana encima).
 - RANARIA: el canvas queda cubierto entero por zonas (12 filas × 50); `background` solo se ve en faros/cabina de vehículos.
+- Roles INVASORES (spec 14): cannon ≥7; drone/shield/emitter/shot/enemyShot/danger/cannonHit/emitterCore/zoneLabelActive ≥4.5; star/line/zoneLabel/pushMark 1.5–3. Enemigos = relleno 25% + contorno 2px. Extra que mido: emitterCore vs relleno del emisor, distinguibilidad entre los 3 enemigos y disparo propio/enemigo.
 - Capturas: Playwright vía caché de npx (sin navegadores propios) → usar `chromium.launch({ channel: "msedge" })`; poner `av:skin:<id>` en localStorage, recargar, Espacio.
 
 ## Decisiones del usuario
 
 - 2026-12-05: todo juego jugable necesita al menos 3 skins — `classic` (default), `neon`, `retro` — y deben verse bien en modo oscuro.
 - 2026-12-05: ROCAS fue el piloto (spec 10).
+- 2026-12-05: INVASORES nace con sus 3 skins en su spec (14); skin-designer audita y corrige en `skins.ts`.
 - 2026-12-05: RANARIA nace con sus 3 skins dentro de su propia spec (12); skin-designer solo audita.
 
 ## Paletas (aprobadas)
 
 - neon ROCAS reordena tokens (rocas verdes, power-up magenta, balas amarillas, glow 16).
 - retro ROCAS verde fósforo, 5 colores (#050a06, #c4ffc9, #6fdc80, #2e9e45, #1a5c29), sin glow.
+- retro INVASORES verde fósforo, 6 colores (#050a06, #d8ffdb, #6fdc80, #2e9e45, #1a5c29, #163f20); escudo = cañón = disparo (#d8ffdb), se distinguen por forma/posición.
 - retro RANARIA verde fósforo: 4 tonos de primer plano (#d8ffdb, #6fdc80, #2e9e45, #1a5c29) + 4 fondos casi negros (bg/road/river/bank) = 8 colores. Compromiso aceptado: supera 4–6 porque las zonas necesitan fondos distintos. Pares del mismo tono separados por luminancia (mín. 1.57). Rana = camión = meta ocupada = timerLow (#d8ffdb): con 4 tonos no hay hueco ≥1.5; se distinguen por forma.
 - Pares justos (pasan solo por tono, 30°): classic rana/nenúfar (#00ff88/#00f5ff), neon furgón/camión (#00ff88/#00f5ff).
 
@@ -46,3 +53,4 @@ RANARIA (SPEC 12, rama `spec-12-ranaria-juego-real`, sin commitear): auditado 20
 - 2026-12-05: agente creado; auditoría ROCAS → `specs/10-skins-por-juego.md`.
 - 2026-12-05: spec 10 implementada; ROCAS ok en las 3 skins.
 - 2026-12-05: auditoría completa tras SPEC 12; RANARIA ok en las 3 skins (sin correcciones); capturas en `.playwright/screenshots/skins/ranaria-*.png`.
+- 2026-12-05: auditoría tras SPEC 14; INVASORES ok en las 3 skins tras corregir retro `shield`. Sin dev server: sin capturas. lint ok, tsc 0 errores.

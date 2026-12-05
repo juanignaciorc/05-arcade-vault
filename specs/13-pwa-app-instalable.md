@@ -1,7 +1,7 @@
 # SPEC 13 — Arcade Vault como app instalable (PWA) y juego a pantalla completa en el teléfono
 
 > **Status:** Draft
-> **Depends on:** SPEC 01, SPEC 10, SPEC 11, SPEC 12
+> **Depends on:** SPEC 01, SPEC 10, SPEC 11, SPEC 12, SPEC 14
 > **Date:** 2026-12-05
 > **Objective:** Que el Vault se pueda instalar en la pantalla de inicio (Android e iOS) y abrir como app a pantalla completa, respetando notch y barra de inicio, y que en el teléfono la partida (CRT + mando) se vea entera al entrar al Reproductor, sin tener que desplazar la página.
 
@@ -14,8 +14,8 @@ Hallazgos que no son un ajuste de CSS acotado y por eso se diseñan aquí:
 1. **No es instalable.** No hay `app/manifest.ts` (ni `<link rel="manifest">`), ni íconos de app (solo `app/favicon.ico`; no existe `public/`), ni `apple-touch-icon`, ni `appleWebApp` en `metadata`. Emulando `display-mode: standalone` no hay ninguna regla que cambie: el CSS no tiene `@media (display-mode: standalone)`.
 2. **Sin `export const viewport`.** El `<meta name="viewport">` es el que Next pone por defecto (`width=device-width, initial-scale=1`): sin `viewport-fit=cover`, sin `theme-color` (la barra del navegador queda blanca/gris sobre un sitio negro) y sin `color-scheme`.
 3. **Sin safe areas.** `app/globals.css` no usa `env(safe-area-inset-*)` en ningún lado. Con `viewport-fit=cover` (necesario para que la app use toda la pantalla en iOS standalone) el nav quedaría bajo el notch y, en horizontal, la cruceta del mando bajo la isla/notch lateral.
-4. **El juego no entra al abrir el Reproductor en vertical.** En `iphone` el HUD mide 248 px de alto (stats en dos filas + 4 botones en dos filas); el CRT empieza en y=388 y el mando termina en y≈900 con 844 px de pantalla: el ▼ de la cruceta (SNAKE, RANARIA) queda fuera hasta que el jugador desplaza la página a mano. Cabe todo una vez desplazado (512 px de los 778 libres bajo el nav), así que es un problema de orden/compacidad del layout, no de tamaño.
-5. **Selector de skins dentro del CRT con objetivos de 24 px** de alto y 4 px de separación en teléfonos (ROCAS, RANARIA). No se puede agrandar sin desbordar el overlay de inicio en 320 px.
+4. **El juego no entra al abrir el Reproductor en vertical.** En `iphone` el HUD mide 248 px de alto (stats en dos filas + 4 botones en dos filas); el CRT empieza en y=388 y el mando termina en y≈900 con 844 px de pantalla: el ▼ de la cruceta (SNAKE, RANARIA) queda fuera hasta que el jugador desplaza la página a mano. Cabe todo una vez desplazado (512 px de los 778 libres bajo el nav), así que es un problema de orden/compacidad del layout, no de tamaño. Re-medido con INVASORES (SPEC 14) el 2026-12-05: HUD 254 px; el mando (`◀ ▶` + `FUEGO`, una sola fila) termina en y=740 con 568 px en `se` (fuera), y en y=805/821 en `iphone`/`android` (dentro, justo); en `iphone-land` el CRT empieza en y=252 de 390 y hay que desplazar 173 px antes de jugar.
+5. **Selector de skins dentro del CRT con objetivos de 24 px** de alto y 4 px de separación en teléfonos (ROCAS, RANARIA, INVASORES). No se puede agrandar sin desbordar el overlay de inicio en 320 px.
 6. **Instrucciones de teclado en el inicio táctil**: con el mando visible, el overlay sigue mostrando `← ↑ → ↓ / WASD SALTAR · P PAUSA` (texto de `entry.controls`).
 
 ## Scope
@@ -84,7 +84,7 @@ Sin cambios en Supabase. Sin estado nuevo en el cliente.
 - [ ] `GET /manifest.webmanifest` devuelve los campos de arriba; Chrome lo marca instalable (Lighthouse/DevTools sin errores de manifest).
 - [ ] El `<head>` tiene `viewport` con `viewport-fit=cover`, `theme-color` `#0a0a0f`, `color-scheme` `dark`, `apple-touch-icon` y `apple-mobile-web-app-capable`/`mobile-web-app-capable`.
 - [ ] Con `env(safe-area-inset-*)` simulados (top 47, bottom 34, left/right 47 en horizontal) ningún botón del nav, del HUD, del mando ni del modal queda dentro del área insegura. Capturas `iphone` e `iphone-land`.
-- [ ] En `se`, `iphone` y `android` vertical, al abrir `/games/<id>/play` de los 5 juegos reales, el CRT completo y todos los botones del mando están dentro de la pantalla sin desplazar (medido: `pad.bottom ≤ innerHeight`).
+- [ ] En `se`, `iphone` y `android` vertical, al abrir `/games/<id>/play` de los 6 juegos reales (incluido INVASORES), el CRT completo y todos los botones del mando están dentro de la pantalla sin desplazar (medido: `pad.bottom ≤ innerHeight`).
 - [ ] Objetivos del selector de skins ≥ 44 × 44 px con ≥ 8 px de separación en todos los viewports.
 - [ ] En standalone emulado, cada ruta tiene una acción visible para volver.
 - [ ] Sin scroll horizontal en ninguna ruta × viewport; `npm run lint` y `npx tsc --noEmit` sin errores.
