@@ -1,11 +1,13 @@
 // DUELO PIXEL palettes (SPEC 15). WCAG 2.x contrast vs each skin's background, measured 2026-12-05:
 // - player paddle ≥ 7:1 — classic 15.50, neon 18.05, retro 18.29
 // - cpu paddle, ball, pip, flash, edge ≥ 4.5:1 — worst cases: classic cpu 5.48,
-//   neon cpu 5.15, retro cpu/flash 11.62
-// - decoration (line, net, pipEmpty) 1.5–3:1 — classic 2.21–2.64, neon 1.62–2.00, retro 1.68–2.48
+//   neon cpu 5.15, retro flash 5.79
+// - decoration (line, net, pipEmpty) 1.5–3:1 — classic 2.21–2.64, neon 1.62–2.00, retro 1.57–2.48
 // - trail uses the ball tone (classic 19.19, neon 14.58, retro 11.62)
 // Neon cpu is magenta: green #00ff88 measured 1.01:1 against the cyan ball.
-// Retro is a 4-green phosphor palette: the ball shares the player tone (told apart by shape).
+// Retro is a 6-color phosphor palette: the ball shares the player tone (told apart by shape).
+// Retro flash dims the paddle (#2e9e45): a lighter flash cannot be ≥ 1.5:1 from both
+// paddles (2.01 vs cpu, 3.16 vs player). Retro line vs net = 1.58:1 (walls vs center line).
 
 import { DEFAULT_SKIN, SKIN_NAMES, type SkinBase, type SkinId } from "../skins";
 
@@ -65,11 +67,11 @@ export const SKINS: Record<SkinId, DueloPixelSkin> = {
   retro: {
     name: SKIN_NAMES.retro,
     background: "#050a06",
-    line: "#163f20",
+    line: "#143a1d",
     net: "#1a5c29",
     player: "#d8ffdb",
     cpu: "#6fdc80",
-    flash: "#6fdc80",
+    flash: "#2e9e45",
     ball: "#d8ffdb",
     trail: "#6fdc80",
     edge: "#d8ffdb",

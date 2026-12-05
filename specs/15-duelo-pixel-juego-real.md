@@ -130,11 +130,11 @@ Paletas (medidas el 2026-12-05; ratios contra `background` en la cabecera de `sk
 | Clave      | classic   | neon      | retro     |
 | ---------- | --------- | --------- | --------- |
 | background | `#000000` | `#0a0a0f` | `#050a06` |
-| line       | `#0e4d55` | `#5c1a50` | `#163f20` |
+| line       | `#0e4d55` | `#5c1a50` | `#143a1d` |
 | net        | `#4a4f70` | `#5a2f7a` | `#1a5c29` |
 | player     | `#00f5ff` | `#f5ff00` | `#d8ffdb` |
 | cpu        | `#ff006e` | `#ff006e` | `#6fdc80` |
-| flash      | `#e6e9ff` | `#e6e9ff` | `#6fdc80` |
+| flash      | `#e6e9ff` | `#e6e9ff` | `#2e9e45` |
 | ball       | `#f5ff00` | `#00f5ff` | `#d8ffdb` |
 | trail      | `#f5ff00` | `#00f5ff` | `#6fdc80` |
 | edge       | `#e6e9ff` | `#e6e9ff` | `#d8ffdb` |
@@ -334,6 +334,7 @@ Todas las decisiones fueron tomadas por **nightly-game-builder (opción recomend
 - **Yes:** CPU con predicción, distancia de reacción, error de puntería y velocidad limitados por nivel. Ganable al principio y exigente hacia el nivel 10, sin trampas (no se teletransporta).
 - **Yes:** línea central continua con rombo y pelota redonda con estela. Decidido por nightly-game-builder (opción recomendada): look propio del Vault, sin la red de puntos ni el marcador de dígitos grandes del clásico.
 - **Yes:** 3 skins con contraste medido (SPEC 10). En `neon` la CPU es magenta: con `#00ff88` medía 1,01:1 contra la pelota cyan. En `retro` la pelota comparte tono con la paleta del jugador (como el Blindado y el cañón de SPEC 14): se distinguen por forma y posición.
+- **Yes:** en `retro`, `flash` `#2e9e45` (oscurece la paleta al golpear) y `line` `#143a1d`. Corregido por `skin-designer` en la auditoría: `flash` valía `#6fdc80`, igual a la paleta CPU (1,00:1), y `line` medía 1,48:1 contra la línea central.
 - **Yes:** mando táctil `▲ ▼` (mantener) sin botones de acción. Decidido por nightly-game-builder (opción recomendada): el juego solo tiene movimiento vertical.
 - **Yes:** ESPACIO como tecla de inicio, como los demás juegos; no tiene otra función durante el juego.
 - **Yes:** tope de `dt` de 50 ms, sub-pasos de 4 ms y tope de puntuación de 9.999.999. Una partida muy buena (nivel 10) ronda los 100.000 puntos.
