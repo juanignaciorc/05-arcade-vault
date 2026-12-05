@@ -8,3 +8,4 @@
 | 5 | `invasores` | INVASORES | SHOOTER | green | `cover-invaders` | SPEC 14 |
 | 6 | `rocas` | ROCAS | SHOOTER | yellow | `cover-rocas` | SPEC 05 |
 | 7 | `ranaria` | RANARIA | ARCADE | green | `cover-rana` | SPEC 12 |
+| 8 | `duelo-pixel` | DUELO PIXEL | VERSUS | cyan | `cover-duelo` | SPEC 15 |

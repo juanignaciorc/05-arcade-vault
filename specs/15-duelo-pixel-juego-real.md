@@ -1,6 +1,6 @@
 # SPEC 15 — DUELO PIXEL jugable: duelo de paletas contra una escalera de rivales CPU, con skins, mando táctil y leaderboard real
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07, SPEC 10, SPEC 11, SPEC 12, SPEC 14
 > **Date:** 2026-12-05
 > **Objective:** Crear DUELO PIXEL, un duelo de paletas en el que el jugador se enfrenta a una escalera infinita de rivales CPU cada vez más rápidos y suma puntos por devoluciones, goles y rivales vencidos, y montarlo en `/games/duelo-pixel/play` como séptimo juego real del Reproductor, con sus 3 skins, mando táctil y puntuaciones guardadas en el leaderboard.
