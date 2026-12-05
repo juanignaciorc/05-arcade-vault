@@ -3502,3 +3502,14 @@ body:has(.play-stage.has-pad) .av-bg::before {
     right: 8px;
   }
 }
+
+/* DUELO PIXEL (▲ ▼ only, no action cluster): in landscape the pair sat side by side at the foot
+   of the side column; stacked, the keys match the paddle's vertical travel and center on the CRT.
+   Portrait keeps the row: stacking adds 68px and the deck no longer fits at 390×844. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .play-stage.has-pad
+    .touch-pad-dir:has(> .touch-btn-up + .touch-btn-down:last-child) {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

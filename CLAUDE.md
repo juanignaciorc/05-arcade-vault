@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault — a platform for playing games online and competing for the highest score. Next.js App Router + TypeScript + Tailwind v4, with Supabase as the database (game catalog + anonymous scores) and Resend for the contact form.
 
-Implemented so far (see `specs/01`–`14`):
+Implemented so far (see `specs/01`–`15`):
 
 - Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth (auth is **visual only** — no session is created).
 - Game catalog and leaderboard read from Supabase.
-- Six real, playable games with saved scores: **ROCAS** (`rocas`, asteroids), **TETRIS** (`tetris`), **BLOCK BUSTER** (`block-buster`, breakout), **SNAKE** (`snake`), **RANARIA** (`ranaria`, road-and-river crossing, `lib/ranaria/`) and **INVASORES** (`invasores`, fixed shooter whose descending formation is pushed back by hits, `lib/invasores/`, SPEC 14). The rest of the catalog (`gloton`, `duelo-pixel`) are still simulated matches that cannot save scores.
+- Seven real, playable games with saved scores: **ROCAS** (`rocas`, asteroids), **TETRIS** (`tetris`), **BLOCK BUSTER** (`block-buster`, breakout), **SNAKE** (`snake`), **RANARIA** (`ranaria`, road-and-river crossing, `lib/ranaria/`) and **INVASORES** (`invasores`, fixed shooter whose descending formation is pushed back by hits, `lib/invasores/`, SPEC 14) and **DUELO PIXEL** (`duelo-pixel`, paddle duel against a ladder of CPU rivals, `lib/duelo-pixel/`, SPEC 15). The rest of the catalog (`gloton`) is still a simulated match that cannot save scores.
 
 UI copy and specs are in Spanish; code, identifiers and comments are in English. Game names use English: always "snake"/"SNAKE", never "serpentina"; "block" not "bloque".
 

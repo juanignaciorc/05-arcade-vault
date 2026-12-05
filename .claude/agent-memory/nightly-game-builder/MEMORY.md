@@ -2,6 +2,16 @@
 
 Una entrada por ejecución (la más reciente arriba). Mantener < 150 líneas.
 
+## 2026-12-05 (2ª ejecución) · DUELO PIXEL
+
+- Juego: `duelo-pixel` · Spec: `specs/15-duelo-pixel-juego-real.md` (diseño nuevo: escalera de rivales CPU, 3 goles por rival, vidas = goles recibidos; sin 2 jugadores, se corrigió el `long` del catálogo) · Rama: `spec-15-duelo-pixel-juego-real` · PR: https://github.com/juanignaciorc/05-arcade-vault/pull/26 · Resultado: ok
+- Migración aplicada con el MCP → versión `20261205104308`; el archivo local se creó después con esa versión (lección anterior aplicada, sin renombrar).
+- **Lección:** `next start` mostró MODO DEMO porque el build reutilizó `.next/cache` (catálogo con `cacheLife("days")`) de un build anterior a la migración. Hacer `rm -rf .next` antes del build de verificación posterior a la migración.
+- **Lección:** `TaskStop` sobre `npx next start` deja vivo el proceso `node … next start` hijo, que sigue ocupando el puerto y sirviendo el build viejo (chunks 500). Lanzar con `exec node node_modules/next/dist/bin/next start -p <puerto>` o matar el PID que da `netstat`.
+- **Lección:** nunca dejar un `cat >> /dev/null` (u otro comando que lea stdin) en un bash: se cuelga hasta el timeout.
+- Playwright: el del cache npx (`npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright`) con `createRequire` + `chromium.launch({ channel: "chrome" })` funciona en headless sin depender del panel oculto.
+- Queda solo `gloton` como simulado (costo L, cuidado de originalidad).
+
 ## 2026-12-05 · INVASORES
 
 - Juego: `invasores` · Spec: `specs/14-invasores-juego-real.md` (base: `specs/game-jam/invasores-marea/`, favorito de la jam) · Rama: `spec-14-invasores-juego-real` · PR: https://github.com/juanignaciorc/05-arcade-vault/pull/25 · Resultado: ok
