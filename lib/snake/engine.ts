@@ -37,6 +37,7 @@ import {
   type Dir,
   type Flash,
 } from "./entities";
+import type { GameAction, GameInput } from "@/lib/input";
 
 export type SnakePhase = "ready" | "playing" | "gameover";
 
@@ -52,13 +53,14 @@ export interface SnakeCallbacks {
   onPauseToggle(): void; // P / Escape
 }
 
-export interface SnakeGame {
+export interface SnakeGame extends GameInput {
   setPaused(paused: boolean): void; // freezes ticks, bonus and animations; the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   destroy(): void; // cancels rAF and removes every listener; idempotent
 }
 
-const TURN_KEYS: Record<string, Dir> = {
+/** Keyboard → action (SPEC 11). Touch buttons call press/release with the same actions. */
+const KEY_ACTIONS: Record<string, GameAction> = {
   ArrowUp: "up",
   ArrowDown: "down",
   ArrowLeft: "left",
@@ -67,6 +69,14 @@ const TURN_KEYS: Record<string, Dir> = {
   KeyS: "down",
   KeyA: "left",
   KeyD: "right",
+  Space: "start",
+};
+/** Actions that turn the snake. */
+const ACTION_DIRS: Partial<Record<GameAction, Dir>> = {
+  up: "up",
+  down: "down",
+  left: "left",
+  right: "right",
 };
 /** Gameplay keys whose default browser action (scrolling) is prevented. */
 const PREVENT_DEFAULT = new Set([
@@ -162,6 +172,17 @@ export function createSnakeGame(
     turns.push(next);
   }
 
+  /** Impulse: each press queues one turn, or starts the match in "ready". */
+  function press(action: GameAction) {
+    if (destroyed || paused || phase === "gameover") return;
+    if (phase === "ready") {
+      if (action === "start") startMatch();
+      return; // turns are not queued before the match starts
+    }
+    const turn = ACTION_DIRS[action];
+    if (turn) queueTurn(turn);
+  }
+
   function onKeyDown(e: KeyboardEvent) {
     if (isEditable(e.target)) return;
     // Leave browser shortcuts (Ctrl+P, Alt+←, …) alone.
@@ -177,13 +198,11 @@ export function createSnakeGame(
 
     if (PREVENT_DEFAULT.has(e.code)) e.preventDefault();
 
-    if (phase === "ready") {
-      if (e.code === "Space" && !e.repeat) startMatch();
-      return; // turns are not queued before the match starts
-    }
-
-    const turn = TURN_KEYS[e.code];
-    if (turn) queueTurn(turn);
+    const action = KEY_ACTIONS[e.code];
+    if (!action) return;
+    // Holding Space must not start the match from the key repeat.
+    if (action === "start" && e.repeat) return;
+    press(action);
   }
 
   // ── Rules ─────────────────────────────────────────────────────────────────
@@ -499,6 +518,11 @@ export function createSnakeGame(
   rafId = requestAnimationFrame(loop);
 
   return {
+    press,
+    // Nothing is held in SNAKE (turns are impulses); release is a no-op.
+    release() {},
+    // Drops the queued turns, like losing focus.
+    releaseAll: clearTurns,
     setPaused(next: boolean) {
       if (destroyed || next === paused) return;
       paused = next;

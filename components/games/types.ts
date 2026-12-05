@@ -1,6 +1,7 @@
 // Common contract for any real (playable) game mounted by GamePlayer.
 
-import type { ComponentType } from "react";
+import type { ComponentType, RefObject } from "react";
+import type { GameAction, GameInput } from "@/lib/input";
 import type { SkinId } from "@/lib/skins";
 
 export interface PlayableStats {
@@ -22,6 +23,27 @@ export interface PlayableGameProps {
   onPauseToggle(): void;
   /** Active palette; games without skins ignore it. */
   skin?: SkinId;
+  /** Filled by the bridge with the engine's input API while mounted (SPEC 11). */
+  inputRef?: RefObject<GameInput | null>;
+}
+
+/** One on-screen button of the touch pad. */
+export interface TouchButton {
+  action: GameAction;
+  /** Visible label: "◀", "FUEGO". */
+  label: string;
+  /** Spanish accessible name: "Rotar a la izquierda". */
+  ariaLabel: string;
+  /** Auto-repeat press while held: 170 ms delay, then every 50 ms. */
+  repeat?: boolean;
+}
+
+/** On-screen controls of a game. */
+export interface TouchLayout {
+  /** Direction cluster. */
+  left: TouchButton[];
+  /** Action cluster (may be empty). */
+  right: TouchButton[];
 }
 
 /** One option of the skin picker. */
@@ -43,4 +65,6 @@ export interface PlayableGameEntry {
   initialStats: PlayableStats;
   /** Skins offered by the picker. Absent → no picker. */
   skins?: PlayableSkinOption[];
+  /** On-screen controls. Absent → no pad. */
+  touch?: TouchLayout;
 }

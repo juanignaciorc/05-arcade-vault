@@ -7,7 +7,19 @@
 import dynamic from "next/dynamic";
 import { SKINS as ASTEROIDS_SKINS } from "@/lib/asteroids/skins";
 import { SKIN_IDS } from "@/lib/skins";
-import type { PlayableGameEntry } from "./types";
+import type { PlayableGameEntry, TouchButton } from "./types";
+
+// On-screen controls (SPEC 11). Shared buttons first, then each game's layout.
+const LEFT: TouchButton = {
+  action: "left",
+  label: "◀",
+  ariaLabel: "Izquierda",
+};
+const RIGHT: TouchButton = {
+  action: "right",
+  label: "▶",
+  ariaLabel: "Derecha",
+};
 
 export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
   rocas: {
@@ -15,6 +27,16 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
     controls: "← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P PAUSA",
     startKey: "ESPACIO",
     initialStats: { score: 0, lives: 3, level: 1 },
+    touch: {
+      left: [
+        { ...LEFT, ariaLabel: "Rotar a la izquierda" },
+        { ...RIGHT, ariaLabel: "Rotar a la derecha" },
+      ],
+      right: [
+        { action: "thrust", label: "▲", ariaLabel: "Propulsar" },
+        { action: "fire", label: "FUEGO", ariaLabel: "Disparar" },
+      ],
+    },
     skins: SKIN_IDS.map((id) => {
       const skin = ASTEROIDS_SKINS[id];
       return {
@@ -29,17 +51,47 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
     controls: "← → MOVER · ↑ / X ROTAR · ↓ BAJAR · ESPACIO CAÍDA · P PAUSA",
     startKey: "ESPACIO",
     initialStats: { score: 0, level: 1 },
+    touch: {
+      left: [
+        { ...LEFT, ariaLabel: "Mover a la izquierda", repeat: true },
+        { ...RIGHT, ariaLabel: "Mover a la derecha", repeat: true },
+        { action: "down", label: "▼", ariaLabel: "Bajar", repeat: true },
+      ],
+      right: [
+        { action: "rotate", label: "ROTAR", ariaLabel: "Rotar pieza" },
+        { action: "drop", label: "CAÍDA", ariaLabel: "Caída rápida" },
+      ],
+    },
   },
   "block-buster": {
     component: dynamic(() => import("./BlockBusterGame"), { ssr: false }),
     controls: "← → / RATÓN MOVER · P PAUSA",
     startKey: "ESPACIO",
     initialStats: { score: 0, lives: 3, level: 1 },
+    touch: {
+      left: [
+        { ...LEFT, ariaLabel: "Mover la paleta a la izquierda" },
+        { ...RIGHT, ariaLabel: "Mover la paleta a la derecha" },
+      ],
+      right: [
+        { action: "launch", label: "LANZAR", ariaLabel: "Lanzar la bola" },
+      ],
+    },
   },
   snake: {
     component: dynamic(() => import("./SnakeGame"), { ssr: false }),
     controls: "← ↑ → ↓ / WASD MOVER · P PAUSA",
     startKey: "ESPACIO",
     initialStats: { score: 0, level: 1 },
+    // Rendered as a cross: up, left, down, right.
+    touch: {
+      left: [
+        { action: "up", label: "▲", ariaLabel: "Girar arriba" },
+        { ...LEFT, ariaLabel: "Girar a la izquierda" },
+        { action: "down", label: "▼", ariaLabel: "Girar abajo" },
+        { ...RIGHT, ariaLabel: "Girar a la derecha" },
+      ],
+      right: [],
+    },
   },
 };

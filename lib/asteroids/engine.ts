@@ -8,6 +8,7 @@
 //   Score, lives and level are reported through callbacks to the React HUD.
 // - Pause is controlled from outside (setPaused); P / Escape only request it (onPauseToggle).
 
+import type { GameAction, GameInput } from "../input";
 import { isSkinId, type SkinId } from "../skins";
 import {
   H,
@@ -46,7 +47,7 @@ export interface AsteroidsOptions extends AsteroidsCallbacks {
   skin?: SkinId; // initial palette; DEFAULT_SKIN when absent
 }
 
-export interface AsteroidsGame {
+export interface AsteroidsGame extends GameInput {
   setPaused(paused: boolean): void; // freezes update(); the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   setSkin(id: SkinId): void; // swaps the palette without touching the match; invalid ids are ignored
@@ -62,6 +63,13 @@ const PREVENT_DEFAULT = new Set([
   "Space",
 ]);
 const PAUSE_KEYS = new Set(["KeyP", "Escape"]);
+/** Keyboard → action (SPEC 11). Touch buttons call press/release with the same actions. */
+const KEY_ACTIONS: Record<string, GameAction> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "thrust",
+  Space: "fire",
+};
 const INITIAL_LIVES = 3;
 
 function isEditable(target: EventTarget | null) {
@@ -82,18 +90,31 @@ export function createAsteroidsGame(
   const ctx: CanvasRenderingContext2D = maybeCtx;
 
   // ── Input ─────────────────────────────────────────────────────────────────
-  const keys: Record<string, boolean> = {};
-  const justPressed: Record<string, boolean> = {};
+  // Held state and press edges, indexed by action (keyboard and touch pad share them).
+  const keys: Partial<Record<GameAction, boolean>> = {};
+  const justPressed: Partial<Record<GameAction, boolean>> = {};
 
-  function pressed(code: string) {
-    const val = justPressed[code];
-    justPressed[code] = false;
+  function pressed(action: GameAction) {
+    const val = justPressed[action];
+    justPressed[action] = false;
     return val;
   }
 
   function clearKeys() {
-    for (const k of Object.keys(keys)) keys[k] = false;
-    for (const k of Object.keys(justPressed)) justPressed[k] = false;
+    for (const k of Object.keys(keys) as GameAction[]) keys[k] = false;
+    for (const k of Object.keys(justPressed) as GameAction[])
+      justPressed[k] = false;
+  }
+
+  /** Held actions: left/right/thrust while held; fire/start on the press edge. */
+  function press(action: GameAction) {
+    if (destroyed || paused || phase === "gameover") return;
+    if (!keys[action]) justPressed[action] = true;
+    keys[action] = true;
+  }
+
+  function release(action: GameAction) {
+    keys[action] = false;
   }
 
   function onKeyDown(e: KeyboardEvent) {
@@ -111,12 +132,13 @@ export function createAsteroidsGame(
 
     if (PREVENT_DEFAULT.has(e.code)) e.preventDefault();
 
-    if (!keys[e.code]) justPressed[e.code] = true;
-    keys[e.code] = true;
+    const action = KEY_ACTIONS[e.code];
+    if (action) press(action);
   }
 
   function onKeyUp(e: KeyboardEvent) {
-    keys[e.code] = false;
+    const action = KEY_ACTIONS[e.code];
+    if (action) release(action);
   }
 
   // ── State ─────────────────────────────────────────────────────────────────
@@ -218,7 +240,10 @@ export function createAsteroidsGame(
   // ── Update ────────────────────────────────────────────────────────────────
   function update(dt: number) {
     if (phase === "ready") {
-      if (pressed("Space")) {
+      // "start" or Space's action ("fire") starts the match; both edges are consumed.
+      const start = pressed("start");
+      const fire = pressed("fire");
+      if (start || fire) {
         phase = "playing";
         callbacks.onStart();
       }
@@ -242,7 +267,7 @@ export function createAsteroidsGame(
     }
 
     // Shoot
-    if (pressed("Space")) bullets.push(...ship.tryShoot());
+    if (pressed("fire")) bullets.push(...ship.tryShoot());
 
     ship.update(dt, keys);
     bullets.forEach((b) => b.update(dt));
@@ -357,6 +382,9 @@ export function createAsteroidsGame(
   rafId = requestAnimationFrame(loop);
 
   return {
+    press,
+    release,
+    releaseAll: clearKeys,
     setPaused(next: boolean) {
       if (destroyed || next === paused) return;
       paused = next;
