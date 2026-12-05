@@ -287,7 +287,7 @@ supabase/migrations/<timestamp>_duelo_pixel_accepts_scores.sql (nuevo)
 2. Crear `lib/duelo-pixel/constants.ts`, `entities.ts` (curvas por nivel, rebote, predicción, puntos) y `skins.ts` con las paletas medidas y los ratios en la cabecera. `npx tsc --noEmit` y `npm run lint` pasan.
 3. Crear `lib/duelo-pixel/engine.ts`: estado encapsulado, loop rAF con tope de `dt` y sub-pasos, fases, entrada, paletas, CPU, saques, goles, duelo, vidas, puntuación con tope, `GameInput`, `setPaused`, `reset`, `setSkin`, `destroy`, y el dibujo completo desde la skin. `npm run lint` pasa.
 4. Crear `components/games/DueloPixelGame.tsx` y la entrada `duelo-pixel` del registro. `npm run build` y `npm run lint` pasan.
-5. Crear la migración y aplicarla con el MCP de Supabase (`apply_migration`); renombrar el archivo local a la versión que devuelve `list_migrations`. `get_advisors` (security) sin alertas nuevas.
+5. Crear `supabase/migrations/20261205104308_duelo_pixel_accepts_scores.sql` y aplicarla con el MCP de Supabase (`apply_migration`); renombrar el archivo local a la versión que devuelve `list_migrations`. `get_advisors` (security) sin alertas nuevas.
 6. Auditorías de `/spec-impl-game`: `skin-designer` y después `mobile-porter`.
 7. Verificar los criterios de aceptación (navegador y simulación del motor en Node). `npm run build` y `npm run lint` pasan.
 
