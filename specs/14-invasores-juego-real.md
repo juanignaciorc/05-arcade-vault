@@ -1,6 +1,6 @@
 # SPEC 14 — INVASORES jugable: fixed shooter por oleadas con marea, skins, mando táctil y leaderboard real
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07, SPEC 10, SPEC 11, SPEC 12
 > **Date:** 2026-12-05
 > **Base:** `specs/game-jam/invasores-marea/` (favorito de la jam "SHOOTER · fixed shooter por oleadas", `specs/game-jam/README.md`)
