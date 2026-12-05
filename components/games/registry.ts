@@ -6,6 +6,7 @@
 
 import dynamic from "next/dynamic";
 import { SKINS as ASTEROIDS_SKINS } from "@/lib/asteroids/skins";
+import { SKINS as RANARIA_SKINS } from "@/lib/ranaria/skins";
 import { SKIN_IDS } from "@/lib/skins";
 import type { PlayableGameEntry, TouchButton } from "./types";
 
@@ -93,5 +94,29 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
       ],
       right: [],
     },
+  },
+  ranaria: {
+    component: dynamic(() => import("./RanariaGame"), { ssr: false }),
+    controls: "← ↑ → ↓ / WASD SALTAR · P PAUSA",
+    startKey: "ESPACIO",
+    initialStats: { score: 0, lives: 3, level: 1 },
+    // Cross like SNAKE: one tap = one hop.
+    touch: {
+      left: [
+        { action: "up", label: "▲", ariaLabel: "Saltar arriba" },
+        { ...LEFT, ariaLabel: "Saltar a la izquierda" },
+        { action: "down", label: "▼", ariaLabel: "Saltar abajo" },
+        { ...RIGHT, ariaLabel: "Saltar a la derecha" },
+      ],
+      right: [],
+    },
+    skins: SKIN_IDS.map((id) => {
+      const skin = RANARIA_SKINS[id];
+      return {
+        id,
+        name: skin.name,
+        swatch: [skin.background, skin.frog, skin.car],
+      };
+    }),
   },
 };

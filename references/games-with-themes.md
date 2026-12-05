@@ -14,28 +14,31 @@ Estados: `ok` (existe y pasó el contraste medido) · `falta` · `contraste-bajo
 
 ## Estado actual
 
-> Sistema de skins implementado (SPEC 10, rama `spec-10-skins-por-juego`, sin commitear): contrato en `lib/skins.ts`, selector en `components/SkinPicker.tsx`. Piloto **ROCAS** con sus 3 skins medidas. TETRIS, BLOCK BUSTER y SNAKE: pendientes de una spec siguiente.
+> Sistema de skins implementado (SPEC 10): contrato en `lib/skins.ts`, selector en `components/SkinPicker.tsx`. **ROCAS** y **RANARIA** tienen sus 3 skins medidas. TETRIS, BLOCK BUSTER y SNAKE: pendientes de una spec siguiente.
 
-| Juego                         | Motor               | classic        | neon  | retro | Contraste peor caso                                             | Notas                                                                                                                                                                                           |
-| ----------------------------- | ------------------- | -------------- | ----- | ----- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ROCAS (`rocas`)               | `lib/asteroids/`    | ok             | ok    | ok    | neon power-up/llama `#ff006e` sobre `#0a0a0f` = 5,15:1 (mín. 4,5:1) | classic: partículas `#ff006e` 5,48:1 (sobre el rango de decoración), excepción aceptada por fidelidad 1:1. retro: verde fósforo, 5 colores, pares separados por luminancia (mín. 1,51:1). Sin colores hardcodeados en el motor. |
-| TETRIS (`tetris`)             | `lib/tetris/`       | pendiente-spec | falta | falta | —                                                               | sin `skins.ts`                                                                                                                                                                                  |
-| BLOCK BUSTER (`block-buster`) | `lib/block-buster/` | pendiente-spec | falta | falta | —                                                               | sin `skins.ts`                                                                                                                                                                                  |
-| SNAKE (`snake`)               | `lib/snake/`        | pendiente-spec | falta | falta | —                                                               | sin `skins.ts`                                                                                                                                                                                  |
+| Juego                         | Motor               | classic        | neon  | retro | Contraste peor caso                                                  | Notas                                                                                                                                                                                                                                                                                                       |
+| ----------------------------- | ------------------- | -------------- | ----- | ----- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ROCAS (`rocas`)               | `lib/asteroids/`    | ok             | ok    | ok    | neon power-up/llama `#ff006e` sobre `#0a0a0f` = 5,15:1 (mín. 4,5:1)  | classic: partículas `#ff006e` 5,48:1 (sobre el rango de decoración), excepción aceptada por fidelidad 1:1. retro: verde fósforo, 5 colores, pares separados por luminancia (mín. 1,51:1). Sin colores hardcodeados en el motor.                                                                             |
+| TETRIS (`tetris`)             | `lib/tetris/`       | pendiente-spec | falta | falta | —                                                                    | sin `skins.ts`                                                                                                                                                                                                                                                                                              |
+| BLOCK BUSTER (`block-buster`) | `lib/block-buster/` | pendiente-spec | falta | falta | —                                                                    | sin `skins.ts`                                                                                                                                                                                                                                                                                              |
+| SNAKE (`snake`)               | `lib/snake/`        | pendiente-spec | falta | falta | —                                                                    | sin `skins.ts`                                                                                                                                                                                                                                                                                              |
+| RANARIA (`ranaria`)           | `lib/ranaria/`      | ok             | ok    | ok    | neon barra de tiempo baja `#ff006e` sobre orilla `#061a10` = 4,71:1 (mín. 4,5:1) | SPEC 12. Rana ≥ 14,1:1 contra las 4 zonas en las 3 skins. retro: verde fósforo, 4 tonos + 4 fondos de zona (8 colores, compromiso: las zonas necesitan fondos distintos); rana y camión comparten `#d8ffdb` (se distinguen por forma). Pares justos por tono (30°): classic rana/nenúfar, neon furgón/camión. Sin colores hardcodeados en el motor. |
 
 ## Juegos jugables a cubrir
 
-| Juego                         | Motor               | Paleta base                                   |
-| ----------------------------- | ------------------- | --------------------------------------------- |
-| ROCAS (`rocas`)               | `lib/asteroids/`    | `lib/asteroids/skins.ts` (migrada, SPEC 10)   |
-| TETRIS (`tetris`)             | `lib/tetris/`       | `lib/tetris/constants.ts` (`COLORS`)          |
-| BLOCK BUSTER (`block-buster`) | `lib/block-buster/` | `lib/block-buster/constants.ts` (`COLORS`)    |
-| SNAKE (`snake`)               | `lib/snake/`        | `lib/snake/constants.ts` (`COLORS`)           |
+| Juego                         | Motor               | Paleta base                                 |
+| ----------------------------- | ------------------- | ------------------------------------------- |
+| ROCAS (`rocas`)               | `lib/asteroids/`    | `lib/asteroids/skins.ts` (migrada, SPEC 10) |
+| TETRIS (`tetris`)             | `lib/tetris/`       | `lib/tetris/constants.ts` (`COLORS`)        |
+| BLOCK BUSTER (`block-buster`) | `lib/block-buster/` | `lib/block-buster/constants.ts` (`COLORS`)  |
+| SNAKE (`snake`)               | `lib/snake/`        | `lib/snake/constants.ts` (`COLORS`)         |
+| RANARIA (`ranaria`)           | `lib/ranaria/`      | `lib/ranaria/skins.ts` (nace con skins, SPEC 12) |
 
-Los juegos simulados (`gloton`, `invasores`, `ranaria`, `duelo-pixel`) no necesitan skins hasta que se vuelvan jugables.
+Los juegos simulados (`gloton`, `invasores`, `duelo-pixel`) no necesitan skins hasta que se vuelvan jugables.
 
 ## Historial
 
 - 2026-12-05: archivo creado. Sin skins implementadas.
 - 2026-12-05: auditoría de ROCAS; escrita `specs/10-skins-por-juego.md` (Draft) con el sistema de skins y las 3 paletas de ROCAS. Sin código todavía.
 - 2026-12-05: SPEC 10 implementada; re-medidas las paletas reales de `lib/asteroids/skins.ts`: coinciden con la spec y pasan. ROCAS → ok en las 3 skins.
+- 2026-12-05: auditoría tras SPEC 12 (RANARIA jugable). RANARIA → ok en las 3 skins, sin correcciones; ROCAS re-medido sin cambios. Capturas en `.playwright/screenshots/skins/ranaria-{classic,neon,retro}.png`.
