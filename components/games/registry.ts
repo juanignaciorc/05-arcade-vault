@@ -6,6 +6,7 @@
 
 import dynamic from "next/dynamic";
 import { SKINS as ASTEROIDS_SKINS } from "@/lib/asteroids/skins";
+import { SKINS as DUELO_PIXEL_SKINS } from "@/lib/duelo-pixel/skins";
 import { SKINS as INVASORES_SKINS } from "@/lib/invasores/skins";
 import { SKINS as RANARIA_SKINS } from "@/lib/ranaria/skins";
 import { SKIN_IDS } from "@/lib/skins";
@@ -139,6 +140,28 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
         id,
         name: skin.name,
         swatch: [skin.background, skin.cannon, skin.drone],
+      };
+    }),
+  },
+  "duelo-pixel": {
+    component: dynamic(() => import("./DueloPixelGame"), { ssr: false }),
+    controls: "↑ ↓ / W S MOVER · P PAUSA",
+    startKey: "ESPACIO",
+    initialStats: { score: 0, lives: 3, level: 1 },
+    // Vertical paddle only: hold ▲ ▼ to move, no action buttons.
+    touch: {
+      left: [
+        { action: "up", label: "▲", ariaLabel: "Subir la paleta" },
+        { action: "down", label: "▼", ariaLabel: "Bajar la paleta" },
+      ],
+      right: [],
+    },
+    skins: SKIN_IDS.map((id) => {
+      const skin = DUELO_PIXEL_SKINS[id];
+      return {
+        id,
+        name: skin.name,
+        swatch: [skin.background, skin.player, skin.cpu],
       };
     }),
   },
