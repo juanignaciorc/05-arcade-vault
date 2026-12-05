@@ -4,7 +4,7 @@ Una entrada por ejecución (la más reciente arriba). Mantener < 150 líneas.
 
 ## 2026-12-05 · INVASORES
 
-- Juego: `invasores` · Spec: `specs/14-invasores-juego-real.md` (base: `specs/game-jam/invasores-marea/`, favorito de la jam) · Rama: `spec-14-invasores-juego-real` · PR: (ver abajo) · Resultado: ok
+- Juego: `invasores` · Spec: `specs/14-invasores-juego-real.md` (base: `specs/game-jam/invasores-marea/`, favorito de la jam) · Rama: `spec-14-invasores-juego-real` · PR: https://github.com/juanignaciorc/05-arcade-vault/pull/25 · Resultado: ok
 - Migración aplicada con el MCP: el remoto le asignó versión `20261205100802` (no la del nombre local), así que se renombró el archivo local para que coincidan. **Lección:** crear el archivo después de `apply_migration` con la versión que devuelve `list_migrations`.
 
 ### Lecciones útiles para la próxima noche

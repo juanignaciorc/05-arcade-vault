@@ -1,12 +1,9 @@
 # To-do: sugerencias de juegos (game-planner)
 
-_Última actualización: 2026-12-04 · mantenido por el agente `game-planner`_
+_Última actualización: 2026-12-05 · mantenido por el agente `game-planner`_
 
 ## Pendientes
 
-- [ ] ⭐ **INVASORES** (`invasores`) — SHOOTER, fixed shooter por oleadas · convertir simulado · costo M · encaje 26/30 — sugerido 2026-12-04
-  - Por qué: score claro y escalable (oleadas cada vez más rápidas), ya tiene fila/cover/color en el catálogo y es una mecánica distinta a ROCAS (cañón fijo vs. nave libre). Deja el catálogo en 2 ARCADE / 1 PUZZLE / 2 SHOOTER en vez de inflar ARCADE.
-  - Siguiente paso: `/add-game invasores`
 - [ ] **RANARIA** (`ranaria`) — ARCADE, cruce de carriles con timer · convertir simulado · costo M · encaje 24/30 — sugerido 2026-12-04
   - Por qué: mecánica nueva (timing/esquiva sin disparo), pero sería el 3er ARCADE real.
   - Siguiente paso: `/add-game ranaria`
@@ -82,7 +79,7 @@ _Última actualización: 2026-12-04 · mantenido por el agente `game-planner`_
 
 ## En curso
 
-_(nada en curso)_
+- [ ] **INVASORES** (`invasores`) — SHOOTER, fixed shooter por oleadas (variante MAREA) · SPEC 14 · PR https://github.com/juanignaciorc/05-arcade-vault/pull/25 (nightly-game-builder, 2026-12-05)
 
 ## Hechos
 
