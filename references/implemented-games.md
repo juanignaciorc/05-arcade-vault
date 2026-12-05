@@ -6,3 +6,4 @@
 | 2 | `tetris` | TETRIS | PUZZLE | magenta | `cover-tetro` | SPEC 07 |
 | 3 | `snake` | SNAKE | ARCADE | green | `cover-snake` | SPEC 09 |
 | 6 | `rocas` | ROCAS | SHOOTER | yellow | `cover-rocas` | SPEC 05 |
+| 7 | `ranaria` | RANARIA | ARCADE | green | `cover-rana` | SPEC 12 |

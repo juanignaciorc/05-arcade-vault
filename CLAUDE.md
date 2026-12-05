@@ -10,7 +10,7 @@ Implemented so far (see `specs/01`–`09`, all `Implemented`):
 
 - Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth (auth is **visual only** — no session is created).
 - Game catalog and leaderboard read from Supabase.
-- Four real, playable games with saved scores: **ROCAS** (`rocas`, asteroids), **TETRIS** (`tetris`), **BLOCK BUSTER** (`block-buster`, breakout) and **SNAKE** (`snake`). The rest of the catalog (`gloton`, `invasores`, `ranaria`, `duelo-pixel`) are still simulated matches that cannot save scores.
+- Five real, playable games with saved scores: **ROCAS** (`rocas`, asteroids), **TETRIS** (`tetris`), **BLOCK BUSTER** (`block-buster`, breakout), **SNAKE** (`snake`) and **RANARIA** (`ranaria`, road-and-river crossing, `lib/ranaria/`). The rest of the catalog (`gloton`, `invasores`, `duelo-pixel`) are still simulated matches that cannot save scores.
 
 UI copy and specs are in Spanish; code, identifiers and comments are in English. Game names use English: always "snake"/"SNAKE", never "serpentina"; "block" not "bloque".
 
@@ -34,6 +34,7 @@ Skills installed in this repo (`.claude/skills/`, mirrored in `.agents/skills/`;
 
 - `/spec` — guided spec designer (from `Klerith/fernando-skills`). Asks questions, writes the spec section by section; no code.
 - `/spec-impl <NN-spec-name>` — implements an **Approved** spec step by step. Behavior is configured in `specs/.spec-config.yml` (`AutoCreateBranch: true` → creates `spec-NN-slug` branch; `AutoCommitSteps: false` → never commits on its own).
+- `/spec-impl-game <NN-spec-name>` — project-specific: runs `/spec-impl` (reads and follows its Phases 1–4, same rules and config) and, once the plan is implemented, runs the `skin-designer` agent and then the `mobile-porter` agent, sequentially (never in parallel). Agents' changes are not committed unless `AutoCommitSteps: true` (`spec-NN-skins`, `spec-NN-mobile`).
 - `/add-game` — project-specific skill to port a game from `references/started-games/` (or design a new original one) into the Vault with a real leaderboard. It writes the game's spec, gets it approved, then implements it following the ROCAS pattern. Its `references/` folder holds the integration contract, leaderboard steps and spec skeleton — use this skill whenever a game is added or connected to the ranking.
 
 Subagents (`.claude/agents/`):
@@ -42,6 +43,7 @@ Subagents (`.claude/agents/`):
 - `game-jam` — given a theme, designs 3 original games and writes, for each, `specs/game-jam/<game-id>/spec.md` (technical spec in the SPEC 07–09 format, `Status: Draft`, unnumbered) and `diseno.md` (game design doc), plus an index in `specs/game-jam/README.md`. Writes no code. A chosen game goes to `/add-game <id>`, which turns it into a numbered spec.
 - `skin-designer` — audits that every playable game (ids in `PLAYABLE_GAMES`) has at least 3 skins — `classic` (default, the current `COLORS`), `neon`, `retro` — in `lib/<game>/skins.ts`, and that each passes measured WCAG contrast minimums on a dark background. While no skin system exists it writes the spec (`specs/NN-skins-por-juego.md`, Draft) instead of code; once it exists it fixes palettes only inside `skins.ts`. Memory in `.claude/agent-memory/skin-designer/MEMORY.md`.
 - `mobile-porter` — audits that every route and every playable game looks and plays well on phones, both in the mobile browser and installed as an app (PWA standalone): measures horizontal overflow, tap targets (≥ 44px), safe areas, `dvh`, orientation, virtual keyboard and the `TouchPad` (SPEC 11) across fixed viewports, with screenshots in `.playwright/screenshots/mobile/`. Fixes scoped CSS/layout issues directly; for cross-cutting changes (PWA manifest, viewport/theme color, standalone behavior) it writes a Draft spec instead. Never touches engines, `GamePlayer`/`TouchPad` logic, DB or skins. Memory in `.claude/agent-memory/mobile-porter/MEMORY.md`.
+- `game-performance-booster` — audits and mitigates performance problems in the app (bundle per route, `'use client'` boundaries, `'use cache'` tags, Suspense, Core Web Vitals, CSS animations) and in every playable game (FPS / p95 frame time under 4× CPU throttling, long tasks, per-frame allocations/GC, rAF/listener leaks in `destroy()`, `shadowBlur` cost → cached offscreen sprites, DPR). Measures before/after on a production build (Playwright + CDP, results in `.playwright/screenshots/perf/`). Applies scoped optimizations that keep visuals and gameplay identical; writes a Draft spec for cross-cutting changes (shared sprite cache, fixed-step loop, workers). Never touches DB, game rules, skin palettes or mobile layout. Memory in `.claude/agent-memory/game-performance-booster/MEMORY.md`.
 
 ## SKills
 
