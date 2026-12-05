@@ -35,6 +35,7 @@ import {
   randomPiece,
   rotateCW,
 } from "./board";
+import type { GameAction, GameInput } from "@/lib/input";
 
 export type TetrisPhase = "ready" | "playing" | "gameover";
 
@@ -50,7 +51,7 @@ export interface TetrisCallbacks {
   onPauseToggle(): void; // P / Escape
 }
 
-export interface TetrisGame {
+export interface TetrisGame extends GameInput {
   setPaused(paused: boolean): void; // freezes falling and input; the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   destroy(): void; // cancels rAF and removes every listener; idempotent
@@ -65,6 +66,15 @@ const PREVENT_DEFAULT = new Set([
   "Space",
 ]);
 const PAUSE_KEYS = new Set(["KeyP", "Escape"]);
+/** Keyboard → action (SPEC 11). Touch buttons call press/release with the same actions. */
+const KEY_ACTIONS: Record<string, GameAction> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowDown: "down",
+  ArrowUp: "rotate",
+  KeyX: "rotate",
+  Space: "drop",
+};
 
 // Right-hand panel (inside the canvas), centered in the space right of the board.
 const BOARD_RIGHT = BOARD_X + COLS * CELL; // 540
@@ -203,7 +213,49 @@ export function createTetrisGame(
   }
 
   // ── Input ─────────────────────────────────────────────────────────────────
-  // Actions run on keydown, like the original, so the system key repeat moves pieces when held.
+  // Every action is an impulse: each press moves/rotates once. Held keys repeat through the system
+  // key repeat (like the original); held touch buttons repeat from the pad.
+  function press(action: GameAction) {
+    if (destroyed || paused || phase === "gameover") return;
+
+    if (phase === "ready") {
+      // "start" or Space's action only starts the match; it does not hard-drop.
+      if (action === "start" || action === "drop") {
+        phase = "playing";
+        lastTime = null;
+        dropAccum = 0;
+        spawn();
+        callbacks.onStart();
+        needsDraw = true;
+      }
+      return;
+    }
+
+    const piece = current;
+    if (!piece) return;
+    switch (action) {
+      case "left":
+        if (!collide(board, piece.shape, piece.x - 1, piece.y)) piece.x--;
+        break;
+      case "right":
+        if (!collide(board, piece.shape, piece.x + 1, piece.y)) piece.x++;
+        break;
+      case "down":
+        softDrop(piece);
+        break;
+      case "rotate":
+        tryRotate(piece);
+        break;
+      case "drop":
+        hardDrop(piece);
+        break;
+      default:
+        return;
+    }
+    emitStats();
+    needsDraw = true;
+  }
+
   function onKeyDown(e: KeyboardEvent) {
     if (isEditable(e.target)) return;
     // Leave browser shortcuts (Ctrl+P, Alt+←, …) alone.
@@ -219,43 +271,11 @@ export function createTetrisGame(
 
     if (PREVENT_DEFAULT.has(e.code)) e.preventDefault();
 
-    if (phase === "ready") {
-      // Space only starts the match; it does not hard-drop.
-      if (e.code === "Space" && !e.repeat) {
-        phase = "playing";
-        lastTime = null;
-        dropAccum = 0;
-        spawn();
-        callbacks.onStart();
-        needsDraw = true;
-      }
-      return;
-    }
-
-    const piece = current;
-    if (!piece) return;
-    switch (e.code) {
-      case "ArrowLeft":
-        if (!collide(board, piece.shape, piece.x - 1, piece.y)) piece.x--;
-        break;
-      case "ArrowRight":
-        if (!collide(board, piece.shape, piece.x + 1, piece.y)) piece.x++;
-        break;
-      case "ArrowDown":
-        softDrop(piece);
-        break;
-      case "ArrowUp":
-      case "KeyX":
-        tryRotate(piece);
-        break;
-      case "Space":
-        hardDrop(piece);
-        break;
-      default:
-        return;
-    }
-    emitStats();
-    needsDraw = true;
+    const action = KEY_ACTIONS[e.code];
+    if (!action) return;
+    // Holding Space must not start the match from the key repeat.
+    if (phase === "ready" && e.repeat) return;
+    press(action);
   }
 
   // ── Draw ──────────────────────────────────────────────────────────────────
@@ -400,6 +420,10 @@ export function createTetrisGame(
   rafId = requestAnimationFrame(loop);
 
   return {
+    press,
+    // Nothing is held in TETRIS (actions are impulses): release and releaseAll are no-ops.
+    release() {},
+    releaseAll() {},
     setPaused(nextPaused: boolean) {
       if (destroyed || nextPaused === paused) return;
       paused = nextPaused;

@@ -3,9 +3,11 @@
 // and strokes use the active skin (./skins.ts).
 
 import { H, POWERUP_TTL, RADII, SPEEDS, TRIPLE_SPREAD, W } from "./constants";
+import type { GameAction } from "../input";
 import type { AsteroidsSkin } from "./skins";
 
-export type KeyState = Readonly<Record<string, boolean>>;
+/** Held actions (SPEC 11): keyboard and touch pad both write here. */
+export type ActionState = Readonly<Partial<Record<GameAction, boolean>>>;
 export type AsteroidSize = 1 | 2 | 3;
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
@@ -206,7 +208,7 @@ export class Ship {
     this.dead = false;
   }
 
-  update(dt: number, keys: KeyState) {
+  update(dt: number, held: ActionState) {
     if (this.dead) return;
     if (this.invincible > 0) this.invincible -= dt;
     if (this.shootCooldown > 0) this.shootCooldown -= dt;
@@ -216,10 +218,10 @@ export class Ship {
     const THRUST = 260; // px/s²
     const DRAG = 0.987;
 
-    if (keys["ArrowLeft"]) this.angle -= ROT * dt;
-    if (keys["ArrowRight"]) this.angle += ROT * dt;
+    if (held.left) this.angle -= ROT * dt;
+    if (held.right) this.angle += ROT * dt;
 
-    this.thrusting = !!keys["ArrowUp"];
+    this.thrusting = !!held.thrust;
     if (this.thrusting) {
       this.vx += Math.cos(this.angle) * THRUST * dt;
       this.vy += Math.sin(this.angle) * THRUST * dt;

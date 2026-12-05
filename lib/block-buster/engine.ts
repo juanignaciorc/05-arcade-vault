@@ -36,6 +36,7 @@ import {
   type Paddle,
 } from "./entities";
 import { levelPattern, levelSpeed } from "./levels";
+import type { GameAction, GameInput } from "@/lib/input";
 
 export type BlockBusterPhase = "ready" | "playing" | "gameover";
 
@@ -52,7 +53,7 @@ export interface BlockBusterCallbacks {
   onPauseToggle(): void; // P / Escape
 }
 
-export interface BlockBusterGame {
+export interface BlockBusterGame extends GameInput {
   setPaused(paused: boolean): void; // freezes update() and input; the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   destroy(): void; // cancels rAF and removes every listener; idempotent
@@ -61,6 +62,12 @@ export interface BlockBusterGame {
 /** Gameplay keys whose default browser action (scrolling) is prevented. */
 const PREVENT_DEFAULT = new Set(["ArrowLeft", "ArrowRight", "Space"]);
 const PAUSE_KEYS = new Set(["KeyP", "Escape"]);
+/** Keyboard → action (SPEC 11). Touch buttons call press/release with the same actions. */
+const KEY_ACTIONS: Record<string, GameAction> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  Space: "launch",
+};
 
 /** Glow radii (logical px): low, and only on blocks, paddle and ball. */
 const BLOCK_GLOW = 8;
@@ -111,10 +118,25 @@ export function createBlockBusterGame(
   let lastStats: BlockBusterStats | null = null;
 
   // ── Input ─────────────────────────────────────────────────────────────────
-  const keys: Record<string, boolean> = {};
+  // Held actions (keyboard and touch pad share them).
+  const keys: Partial<Record<GameAction, boolean>> = {};
 
   function clearKeys() {
-    for (const k of Object.keys(keys)) keys[k] = false;
+    for (const k of Object.keys(keys) as GameAction[]) keys[k] = false;
+  }
+
+  /** left/right are held; "start" or "launch" (Space) starts the match in "ready". */
+  function press(action: GameAction) {
+    if (destroyed || paused || phase === "gameover") return;
+    if (phase === "ready" && (action === "start" || action === "launch")) {
+      startMatch();
+      return;
+    }
+    keys[action] = true;
+  }
+
+  function release(action: GameAction) {
+    keys[action] = false;
   }
 
   function onKeyDown(e: KeyboardEvent) {
@@ -132,18 +154,21 @@ export function createBlockBusterGame(
 
     if (PREVENT_DEFAULT.has(e.code)) e.preventDefault();
 
-    if (phase === "ready" && e.code === "Space" && !e.repeat) {
-      startMatch();
-      return;
-    }
-    keys[e.code] = true;
+    const action = KEY_ACTIONS[e.code];
+    if (!action) return;
+    // Holding Space must not start the match from the key repeat.
+    if (phase === "ready" && e.repeat) return;
+    press(action);
   }
 
   function onKeyUp(e: KeyboardEvent) {
-    keys[e.code] = false;
+    const action = KEY_ACTIONS[e.code];
+    if (action) release(action);
   }
 
-  function onMouseMove(e: MouseEvent) {
+  // Mouse, touch and pen: the paddle follows the pointer. A finger only moves while it touches
+  // the canvas (pointerdown + pointermove); the canvas has touch-action: none so it doesn't scroll.
+  function onPointerMove(e: PointerEvent) {
     if (paused || phase !== "playing") return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0) return;
@@ -275,9 +300,9 @@ export function createBlockBusterGame(
   function update(dt: number) {
     if (phase !== "playing") return;
 
-    // Paddle (keyboard)
-    if (keys.ArrowLeft) paddle.x = clampPaddleX(paddle.x - PADDLE.speed * dt);
-    if (keys.ArrowRight) paddle.x = clampPaddleX(paddle.x + PADDLE.speed * dt);
+    // Paddle (keyboard / touch buttons)
+    if (keys.left) paddle.x = clampPaddleX(paddle.x - PADDLE.speed * dt);
+    if (keys.right) paddle.x = clampPaddleX(paddle.x + PADDLE.speed * dt);
 
     // Ball, in equal sub-steps of at most PHYSICS_STEP
     const steps = Math.max(1, Math.ceil(dt / PHYSICS_STEP));
@@ -413,13 +438,17 @@ export function createBlockBusterGame(
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", clearKeys);
-  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerdown", onPointerMove);
 
   initGame();
   emitStats();
   rafId = requestAnimationFrame(loop);
 
   return {
+    press,
+    release,
+    releaseAll: clearKeys,
     setPaused(next: boolean) {
       if (destroyed || next === paused) return;
       paused = next;
@@ -444,7 +473,8 @@ export function createBlockBusterGame(
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", clearKeys);
-      canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerdown", onPointerMove);
     },
   };
 }

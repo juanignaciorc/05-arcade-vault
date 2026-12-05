@@ -5,15 +5,24 @@ import {
   useEffect,
   useLayoutEffect,
   useReducer,
+  useRef,
   useState,
   useSyncExternalStore,
   useTransition,
 } from "react";
 import { saveScore } from "@/app/games/[id]/play/actions";
 import SkinPicker from "@/components/SkinPicker";
+import TouchPad from "@/components/TouchPad";
 import { PLAYABLE_GAMES } from "@/components/games/registry";
 import type { PlayableStats } from "@/components/games/types";
 import type { Game } from "@/lib/games";
+import {
+  readTouchPref,
+  subscribeTouchPref,
+  writeTouchPref,
+  type GameInput,
+  type TouchPref,
+} from "@/lib/input";
 import {
   DEFAULT_SKIN,
   readStoredSkin,
@@ -55,6 +64,9 @@ function subscribeTouch(onChange: () => void) {
 const getTouchSnapshot = () => window.matchMedia(TOUCH_QUERY).matches;
 const getTouchServerSnapshot = () => false;
 
+// Touch pad preference (SPEC 11): "auto" on the server, localStorage on the client.
+const getTouchPrefServerSnapshot = (): TouchPref => "auto";
+
 // Chosen skin (SPEC 10): DEFAULT_SKIN on the server, localStorage on the client.
 const getSkinServerSnapshot = () => DEFAULT_SKIN;
 
@@ -85,6 +97,18 @@ export default function GamePlayer({ game }: { game: Game }) {
     getTouchSnapshot,
     getTouchServerSnapshot,
   );
+  // Touch pad (SPEC 11): automatic on touch-primary devices, or forced with the MANDO button.
+  const touchLayout = entry?.touch;
+  const touchPref = useSyncExternalStore(
+    subscribeTouchPref,
+    readTouchPref,
+    getTouchPrefServerSnapshot,
+  );
+  const showPad =
+    touchLayout !== undefined &&
+    (touchPref === "on" || (touchPref === "auto" && isTouch));
+  // The bridge fills it with the live engine; the pad and the tap-to-start overlay use it.
+  const inputRef = useRef<GameInput | null>(null);
   const skins = entry?.skins;
   const skin = useSyncExternalStore(
     subscribeStoredSkin,
@@ -141,6 +165,17 @@ export default function GamePlayer({ game }: { game: Game }) {
       window.removeEventListener("blur", pause);
     };
   }, [isReal, started, over]);
+
+  // Pause or game over: nothing held by the pad (or the keyboard) may survive the resume.
+  useEffect(() => {
+    if (paused || over) inputRef.current?.releaseAll();
+  }, [paused, over]);
+
+  // Tap/click on the start screen = the engine's "start" action (same as Space).
+  const startFromOverlay = () => {
+    inputRef.current?.press("start");
+    inputRef.current?.release("start");
+  };
 
   const restart = () => {
     dispatch({ type: "reset" });
@@ -219,106 +254,118 @@ export default function GamePlayer({ game }: { game: Game }) {
           <button className="btn magenta" onClick={() => setOver(true)}>
             FIN
           </button>
+          {touchLayout && (
+            <button
+              type="button"
+              className="btn ghost"
+              aria-pressed={showPad}
+              onClick={(e) => {
+                writeTouchPref(showPad ? "off" : "on");
+                // Pointer clicks drop the focus so Space, arrows and P go back to the game.
+                if (e.detail > 0) e.currentTarget.blur();
+              }}
+            >
+              MANDO
+            </button>
+          )}
           <Link href={`/games/${game.id}`} className="btn ghost">
             SALIR
           </Link>
         </div>
       </div>
 
-      <div className="crt">
-        <div className="crt-screen">
-          {RealGame ? (
-            <RealGame
-              paused={paused || over}
-              runId={runId}
-              onStats={setStats}
-              onStart={() => setStarted(true)}
-              onGameOver={handleGameOver}
-              onPauseToggle={handlePauseToggle}
-              skin={skins ? skin : undefined}
-            />
-          ) : (
-            <div className="game-arena">
-              <div className="grid-floor"></div>
-              <div className="enemy e1"></div>
-              <div className="enemy e2"></div>
-              <div className="enemy e3"></div>
-              <div className="player-ship"></div>
-            </div>
-          )}
-          {isReal && !started && !paused && !over && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.55)", zIndex: 5 }}
-            >
-              <div>
-                <div className="pixel neon-cyan" style={{ fontSize: 26 }}>
-                  {game.title}
-                </div>
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: 11,
-                    color: "var(--ink-dim)",
-                    marginTop: 16,
-                    letterSpacing: "0.16em",
-                    lineHeight: 2,
-                  }}
-                >
-                  {entry?.controls}
-                </div>
-                <div
-                  className="pixel neon-yellow"
-                  style={{ fontSize: 13, marginTop: 20 }}
-                >
-                  PULSA {entry?.startKey} PARA EMPEZAR
-                </div>
-                {isTouch && (
+      <div className={`play-stage${showPad ? " has-pad" : ""}`}>
+        <div className="crt">
+          <div className="crt-screen">
+            {RealGame ? (
+              <RealGame
+                paused={paused || over}
+                runId={runId}
+                onStats={setStats}
+                onStart={() => setStarted(true)}
+                onGameOver={handleGameOver}
+                onPauseToggle={handlePauseToggle}
+                skin={skins ? skin : undefined}
+                inputRef={inputRef}
+              />
+            ) : (
+              <div className="game-arena">
+                <div className="grid-floor"></div>
+                <div className="enemy e1"></div>
+                <div className="enemy e2"></div>
+                <div className="enemy e3"></div>
+                <div className="player-ship"></div>
+              </div>
+            )}
+            {isReal && !started && !paused && !over && (
+              <div
+                className="crt-content"
+                style={{ background: "rgba(0,0,0,0.55)", zIndex: 5 }}
+                onClick={startFromOverlay}
+              >
+                <div>
+                  <div className="pixel neon-cyan" style={{ fontSize: 26 }}>
+                    {game.title}
+                  </div>
                   <div
-                    className="mono neon-magenta"
+                    className="mono"
                     style={{
                       fontSize: 11,
-                      marginTop: 14,
+                      color: "var(--ink-dim)",
+                      marginTop: 16,
+                      letterSpacing: "0.16em",
+                      lineHeight: 2,
+                    }}
+                  >
+                    {entry?.controls}
+                  </div>
+                  <div
+                    className="pixel neon-yellow"
+                    style={{ fontSize: 13, marginTop: 20 }}
+                  >
+                    {showPad
+                      ? "TOCA LA PANTALLA PARA EMPEZAR"
+                      : `PULSA ${entry?.startKey} PARA EMPEZAR`}
+                  </div>
+                  {/* Choosing a skin must not start the match. */}
+                  <div onClick={(e) => e.stopPropagation()}>{skinPicker}</div>
+                </div>
+              </div>
+            )}
+            {paused && (
+              <div
+                className="crt-content"
+                style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+              >
+                <div>
+                  <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
+                    EN PAUSA
+                  </div>
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: 11,
+                      color: "var(--ink-dim)",
+                      marginTop: 10,
                       letterSpacing: "0.16em",
                     }}
                   >
-                    ESTE JUEGO REQUIERE TECLADO
+                    PULSA REANUDAR PARA CONTINUAR
                   </div>
-                )}
-                {skinPicker}
-              </div>
-            </div>
-          )}
-          {paused && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
-            >
-              <div>
-                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
-                  EN PAUSA
+                  {isReal && skinPicker}
                 </div>
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: 11,
-                    color: "var(--ink-dim)",
-                    marginTop: 10,
-                    letterSpacing: "0.16em",
-                  }}
-                >
-                  PULSA REANUDAR PARA CONTINUAR
-                </div>
-                {isReal && skinPicker}
               </div>
-            </div>
-          )}
+            )}
+          </div>
+          <div className="crt-bottom">
+            <span className="led">SEÑAL OK</span>
+            <span>{game.title} · CRT-83 · 60 HZ</span>
+            <span>CARGA · 1MB</span>
+          </div>
         </div>
-        <div className="crt-bottom">
-          <span className="led">SEÑAL OK</span>
-          <span>{game.title} · CRT-83 · 60 HZ</span>
-          <span>CARGA · 1MB</span>
-        </div>
+        {showPad && touchLayout && !over && (
+          <TouchPad layout={touchLayout} inputRef={inputRef} />
+        )}
       </div>
 
       {over && (
@@ -357,6 +404,8 @@ export default function GamePlayer({ game }: { game: Game }) {
                     }
                     maxLength={3}
                     autoComplete="off"
+                    autoCapitalize="characters"
+                    inputMode="text"
                     spellCheck={false}
                     placeholder="TUS INICIALES"
                     aria-label="Tus iniciales (3 letras o números)"
