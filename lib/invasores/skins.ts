@@ -5,8 +5,8 @@
 // - decoration (star, line, zone label, push mark) 1.5–3:1 — classic 2.21–2.64,
 //   neon 1.62–2.00, retro 1.68–2.48
 // Classic emitter is #b026ff: the --violet #aa00ff measures 4.15:1 on black.
-// Retro is a 4-green phosphor palette: drone and shield share the hue (ratio 1.27) and are told
-// apart by shape (hexagon vs rhombus); own shot vs enemy shot ratio 1.57.
+// Retro is a 4-green phosphor palette (6 colors in total): drone #6fdc80 vs shield #d8ffdb ratio 1.57
+// (shield shares the cannon tone; told apart by shape and position); own vs enemy shot 1.57.
 
 import { DEFAULT_SKIN, SKIN_NAMES, type SkinBase, type SkinId } from "../skins";
 
@@ -95,7 +95,7 @@ export const SKINS: Record<SkinId, InvasoresSkin> = {
     shotGlow: "#6fdc80",
     drone: "#6fdc80",
     droneVisor: "#050a06",
-    shield: "#9ff0a8",
+    shield: "#d8ffdb", // skin-designer 2026-12-05: was #9ff0a8 (1.27:1 vs drone, indistinguishable)
     emitter: "#2e9e45",
     emitterCore: "#d8ffdb",
     enemyShot: "#6fdc80",

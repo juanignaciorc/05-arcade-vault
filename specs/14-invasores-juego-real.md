@@ -158,7 +158,7 @@ Paletas (medidas el 2026-12-05; el valor final queda en el comentario de cabecer
 | shotGlow        | `#00f5ff` | `#00f5ff` | `#6fdc80` |
 | drone           | `#00ff88` | `#00f5ff` | `#6fdc80` |
 | droneVisor      | `#000000` | `#0a0a0f` | `#050a06` |
-| shield          | `#00f5ff` | `#ff006e` | `#9ff0a8` |
+| shield          | `#00f5ff` | `#ff006e` | `#d8ffdb` |
 | emitter         | `#b026ff` | `#00ff88` | `#2e9e45` |
 | emitterCore     | `#f5ff00` | `#ff006e` | `#d8ffdb` |
 | enemyShot       | `#ff7700` | `#ff7700` | `#6fdc80` |
@@ -433,7 +433,7 @@ Todas las decisiones de esta sección fueron tomadas por **nightly-game-builder 
 - **Yes:** usar la variante MAREA como base. Decidido por nightly-game-builder (opción recomendada): es el favorito declarado en `specs/game-jam/README.md`, el más fiel al texto del catálogo y el más barato.
 - **Yes:** 3 skins (`classic`, `neon`, `retro`) con contraste medido en la propia spec. Decidido por nightly-game-builder (opción recomendada): es el estándar de SPEC 10/12 y `skin-designer` las exige para todo juego jugable.
 - **Yes:** emisor `#b026ff` en `classic` en lugar de `--violet` `#aa00ff`. Decidido por nightly-game-builder: `#aa00ff` mide 4,15:1 sobre negro, debajo del mínimo de 4,5:1.
-- **Yes:** en `retro`, Dron y Blindado comparten familia de verde (ratio 1,27) y se distinguen por la forma (hexágono vs rombo). Decidido por nightly-game-builder: la paleta retro es de fósforo de 4 verdes, como en RANARIA.
+- **Yes:** en `retro`, el Blindado usa `#d8ffdb` (ratio 1,57 contra el Dron `#6fdc80`) y comparte tono con el cañón; se distinguen por forma y posición. Corregido por `skin-designer` en la auditoría: el valor inicial `#9ff0a8` medía 1,27 contra el Dron y no cumplía la regla de distinguibilidad.
 - **Yes:** mando táctil `◀ ▶` + `FUEGO` como ROCAS, mantener para mover/disparar. Decidido por nightly-game-builder (opción recomendada): mismo patrón que el otro shooter del Vault (SPEC 11); reemplaza el criterio "REQUIERE TECLADO" de la jam, que ya no existe en el Reproductor.
 - **Yes:** migración aplicada con el MCP de Supabase (`apply_migration`) en vez de `npx supabase db push`. Decidido por nightly-game-builder: es la vía que define el flujo nocturno.
 
