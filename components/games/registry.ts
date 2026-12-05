@@ -5,6 +5,8 @@
 // `ssr: false` is only allowed from Client Components, hence "use client".
 
 import dynamic from "next/dynamic";
+import { SKINS as ASTEROIDS_SKINS } from "@/lib/asteroids/skins";
+import { SKIN_IDS } from "@/lib/skins";
 import type { PlayableGameEntry } from "./types";
 
 export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
@@ -13,6 +15,14 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
     controls: "← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P PAUSA",
     startKey: "ESPACIO",
     initialStats: { score: 0, lives: 3, level: 1 },
+    skins: SKIN_IDS.map((id) => {
+      const skin = ASTEROIDS_SKINS[id];
+      return {
+        id,
+        name: skin.name,
+        swatch: [skin.background, skin.ship, skin.asteroid],
+      };
+    }),
   },
   tetris: {
     component: dynamic(() => import("./TetrisGame"), { ssr: false }),

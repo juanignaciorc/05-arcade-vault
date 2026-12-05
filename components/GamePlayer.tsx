@@ -10,9 +10,17 @@ import {
   useTransition,
 } from "react";
 import { saveScore } from "@/app/games/[id]/play/actions";
+import SkinPicker from "@/components/SkinPicker";
 import { PLAYABLE_GAMES } from "@/components/games/registry";
 import type { PlayableStats } from "@/components/games/types";
 import type { Game } from "@/lib/games";
+import {
+  DEFAULT_SKIN,
+  readStoredSkin,
+  subscribeStoredSkin,
+  writeStoredSkin,
+  type SkinId,
+} from "@/lib/skins";
 
 // Score and level live together so the level-up rule runs in the same update
 // as the score change. Level goes up once each time the score crosses a
@@ -47,6 +55,9 @@ function subscribeTouch(onChange: () => void) {
 const getTouchSnapshot = () => window.matchMedia(TOUCH_QUERY).matches;
 const getTouchServerSnapshot = () => false;
 
+// Chosen skin (SPEC 10): DEFAULT_SKIN on the server, localStorage on the client.
+const getSkinServerSnapshot = () => DEFAULT_SKIN;
+
 export default function GamePlayer({ game }: { game: Game }) {
   // Real game for this id, if any; otherwise the simulated match from SPEC 01.
   const entry = PLAYABLE_GAMES[game.id];
@@ -74,6 +85,16 @@ export default function GamePlayer({ game }: { game: Game }) {
     getTouchSnapshot,
     getTouchServerSnapshot,
   );
+  const skins = entry?.skins;
+  const skin = useSyncExternalStore(
+    subscribeStoredSkin,
+    () => readStoredSkin(game.id),
+    getSkinServerSnapshot,
+  );
+  const chooseSkin = (id: SkinId) => writeStoredSkin(game.id, id);
+  const skinPicker = skins ? (
+    <SkinPicker skins={skins} value={skin} onChange={chooseSkin} />
+  ) : null;
 
   const score = isReal ? stats.score : progress.score;
   const level = isReal ? stats.level : progress.level;
@@ -214,6 +235,7 @@ export default function GamePlayer({ game }: { game: Game }) {
               onStart={() => setStarted(true)}
               onGameOver={handleGameOver}
               onPauseToggle={handlePauseToggle}
+              skin={skins ? skin : undefined}
             />
           ) : (
             <div className="game-arena">
@@ -263,6 +285,7 @@ export default function GamePlayer({ game }: { game: Game }) {
                     ESTE JUEGO REQUIERE TECLADO
                   </div>
                 )}
+                {skinPicker}
               </div>
             </div>
           )}
@@ -286,6 +309,7 @@ export default function GamePlayer({ game }: { game: Game }) {
                 >
                   PULSA REANUDAR PARA CONTINUAR
                 </div>
+                {isReal && skinPicker}
               </div>
             </div>
           )}

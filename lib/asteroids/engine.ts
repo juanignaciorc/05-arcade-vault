@@ -8,8 +8,8 @@
 //   Score, lives and level are reported through callbacks to the React HUD.
 // - Pause is controlled from outside (setPaused); P / Escape only request it (onPauseToggle).
 
+import { isSkinId, type SkinId } from "../skins";
 import {
-  COLORS,
   H,
   POINTS,
   POWERUP_DROP_CHANCE,
@@ -25,6 +25,7 @@ import {
   dist,
   rand,
 } from "./entities";
+import { DEFAULT_SKIN, SKINS, type AsteroidsSkin } from "./skins";
 
 export type AsteroidsPhase = "ready" | "playing" | "dead" | "gameover";
 
@@ -41,9 +42,14 @@ export interface AsteroidsCallbacks {
   onPauseToggle(): void; // P / Escape
 }
 
+export interface AsteroidsOptions extends AsteroidsCallbacks {
+  skin?: SkinId; // initial palette; DEFAULT_SKIN when absent
+}
+
 export interface AsteroidsGame {
   setPaused(paused: boolean): void; // freezes update(); the last frame stays on screen
   reset(): void; // new match in the "ready" phase
+  setSkin(id: SkinId): void; // swaps the palette without touching the match; invalid ids are ignored
   destroy(): void; // cancels rAF and removes every listener; idempotent
 }
 
@@ -69,7 +75,7 @@ function isEditable(target: EventTarget | null) {
 
 export function createAsteroidsGame(
   canvas: HTMLCanvasElement,
-  callbacks: AsteroidsCallbacks,
+  callbacks: AsteroidsOptions,
 ): AsteroidsGame {
   const maybeCtx = canvas.getContext("2d");
   if (!maybeCtx) throw new Error("Canvas 2D context is not available");
@@ -128,6 +134,8 @@ export function createAsteroidsGame(
   let killsSinceSpawn = 0;
   let gameOverSent = false;
 
+  let skin: AsteroidsSkin =
+    SKINS[isSkinId(callbacks.skin) ? callbacks.skin : DEFAULT_SKIN];
   let paused = false;
   let destroyed = false;
   let needsDraw = true;
@@ -294,7 +302,7 @@ export function createAsteroidsGame(
   // ── Draw ──────────────────────────────────────────────────────────────────
   function drawPowerUpTimer() {
     if (ship.tripleShot <= 0) return;
-    ctx.fillStyle = COLORS.powerUp;
+    ctx.fillStyle = skin.powerUp;
     ctx.font = "15px monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -305,16 +313,16 @@ export function createAsteroidsGame(
     // Logical 800×600 coordinates, whatever the backing-store size is.
     ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     ctx.shadowBlur = 0;
-    ctx.fillStyle = COLORS.background;
+    ctx.fillStyle = skin.background;
     ctx.fillRect(0, 0, W, H);
 
-    particles.forEach((p) => p.draw(ctx));
-    asteroids.forEach((a) => a.draw(ctx));
+    particles.forEach((p) => p.draw(ctx, skin));
+    asteroids.forEach((a) => a.draw(ctx, skin));
     if (phase === "ready") return; // still field only, before the match starts
 
-    powerUps.forEach((p) => p.draw(ctx));
-    bullets.forEach((b) => b.draw(ctx));
-    ship.draw(ctx);
+    powerUps.forEach((p) => p.draw(ctx, skin));
+    bullets.forEach((b) => b.draw(ctx, skin));
+    ship.draw(ctx, skin);
     drawPowerUpTimer();
   }
 
@@ -363,6 +371,11 @@ export function createAsteroidsGame(
       lastStats = null;
       emitStats();
       lastTime = null;
+      needsDraw = true;
+    },
+    setSkin(id: SkinId) {
+      if (destroyed || !isSkinId(id)) return;
+      skin = SKINS[id];
       needsDraw = true;
     },
     destroy() {

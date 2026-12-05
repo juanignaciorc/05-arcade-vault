@@ -14,16 +14,4 @@ export const POWERUP_DURATION = 5;
 export const POWERUP_TTL = 12;
 export const TRIPLE_SPREAD = 0.18;
 
-/** Vault neon palette, copied from app/globals.css (the canvas does not read CSS variables). */
-export const COLORS = {
-  ship: "#00f5ff", // --cyan
-  asteroid: "#ff006e", // --magenta
-  powerUp: "#f5ff00", // --yellow
-  bullet: "#e6e9ff", // --ink
-  flame: "#f5ff00",
-  particle: "255, 0, 110", // rgb of --magenta, alpha varies
-  background: "#000",
-} as const;
-
-/** Soft glow radius for ship, asteroids and power-up strokes (not particles). */
-export const GLOW_BLUR = 8;
+// Colors and glow live in ./skins.ts (SPEC 10).
