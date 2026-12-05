@@ -43,12 +43,12 @@ export const DEN_EXIT = { c: 15, r: 9 } as const;
 export const DEN = { c0: 12, r0: 10, c1: 18, r1: 12 } as const;
 
 // Speeds in tiles per second.
-export const BASE_PLAYER_SPEED = 7.5;
+export const BASE_PLAYER_SPEED = 8;
 export const PLAYER_SPEED_STEP = 0.25;
 export const MAX_PLAYER_SPEED = 9;
-export const BASE_CHASER_SPEED = 6.6;
+export const BASE_CHASER_SPEED = 6.2;
 export const CHASER_SPEED_STEP = 0.3;
-export const MAX_CHASER_SPEED = 9;
+export const MAX_CHASER_SPEED = 8.8;
 export const FEAR_SPEED = 4.5;
 
 export const BASE_FEAR_MS = 7000;
@@ -62,7 +62,7 @@ export const MODE_CYCLE_MS: readonly number[] = [
   6000, 20000, 6000, 20000, 4000,
 ];
 /** Den release times (game ms after the intro), one per chaser. */
-export const RELEASE_MS: readonly number[] = [0, 3000, 6000, 9000];
+export const RELEASE_MS: readonly number[] = [0, 4000, 8000, 12000];
 export const RESPAWN_MS = 3000;
 export const AMBUSH_AHEAD = 4;
 export const MIRROR_NEAR = 2;

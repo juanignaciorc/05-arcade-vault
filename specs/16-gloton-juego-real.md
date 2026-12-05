@@ -30,8 +30,8 @@ La plataforma ya está generalizada (SPEC 07), tiene skins (SPEC 10) y mando tá
   - **Guarida:** rectángulo de casillas filas 10–12 × columnas 12–18, con una puerta decorativa arriba al centro. Alrededor hay un anillo de pasillo sin puntos (filas 9 y 13, columnas 11 y 19). La casilla de salida de los espectros es `(15, 9)`.
   - Hay 358 puntos y 4 núcleos (en las 4 esquinas, `(1,1)`, `(29,1)`, `(1,21)`, `(29,21)`). El glotón empieza en `(15, 15)` mirando a la izquierda y quieto.
 - **Movimiento** (glotón y espectros): cada uno está en una casilla y avanza hacia la vecina en su dirección con un progreso `p ∈ [0, 1)`. Al llegar al centro de una casilla decide la dirección siguiente; si la casilla siguiente es pared, se detiene. Las velocidades son en casillas por segundo y el movimiento se calcula en sub-pasos de como máximo 8 ms.
-  - **Glotón:** `playerSpeed(nivel) = min(7,5 + 0,25 × (nivel − 1), 9)`. Las flechas / `WASD` fijan una **dirección deseada** que se recuerda: en cada centro de casilla gira si esa dirección está libre; si no, sigue recto mientras pueda. Invertir el sentido es inmediato, también a mitad de casilla. Come el punto o el núcleo al llegar al centro de la casilla.
-  - **Espectros:** `chaserSpeed(nivel) = min(6,6 + 0,3 × (nivel − 1), 9)`; vulnerables, `FEAR_SPEED` = 4,5. En cada centro eligen, entre las salidas libres sin contar la de regreso (salvo que sea la única), la que deja más cerca (distancia euclídea) de su **objetivo**; empate: arriba, izquierda, abajo, derecha. Vulnerables, eligen al azar.
+  - **Glotón:** `playerSpeed(nivel) = min(8 + 0,25 × (nivel − 1), 9)`. Las flechas / `WASD` fijan una **dirección deseada** que se recuerda: en cada centro de casilla gira si esa dirección está libre; si no, sigue recto mientras pueda. Invertir el sentido es inmediato, también a mitad de casilla. Come el punto o el núcleo al llegar al centro de la casilla.
+  - **Espectros:** `chaserSpeed(nivel) = min(6,2 + 0,3 × (nivel − 1), 8,8)`; vulnerables, `FEAR_SPEED` = 4,5. En cada centro eligen, entre las salidas libres sin contar la de regreso (salvo que sea la única), la que deja más cerca (distancia euclídea) de su **objetivo**; empate: arriba, izquierda, abajo, derecha. Vulnerables, eligen al azar.
 - **Modos de los espectros:** alternan **dispersión** (cada uno va a su esquina) y **caza** con el ciclo 6 s / 20 s / 6 s / 20 s / 4 s / caza para siempre (tiempo de juego; se congela mientras hay vulnerabilidad). Al cambiar de modo, los espectros fuera de la guarida invierten el sentido.
 - **Objetivos en caza** (`(pc, pr)` = casilla del glotón, `(dx, dy)` = su dirección):
   1. **Cazador** (`hunter`): `(pc, pr)`.
@@ -39,7 +39,7 @@ La plataforma ya está generalizada (SPEC 07), tiene skins (SPEC 10) y mando tá
   3. **Espejo** (`mirror`): `(30 − pc, pr)`; si está a 2 casillas o menos de ese punto, va a `(pc, pr)`.
   4. **Errante** (`wanderer`): sin objetivo; en cada cruce elige al azar.
   - Esquinas de dispersión: cazador `(29, −2)`, emboscador `(1, −2)`, espejo `(29, 24)`, errante `(1, 24)`.
-- **Guarida y salidas:** al empezar cada vida o nivel, los 4 espectros esperan en la guarida y salen por `(15, 9)` a los 0, 3, 6 y 9 s (tiempo de juego), alternando dirección inicial izquierda/derecha. Un espectro comido vuelve a la guarida al instante y sale de nuevo 3 s después.
+- **Guarida y salidas:** al empezar cada vida o nivel, los 4 espectros esperan en la guarida y salen por `(15, 9)` a los 0, 4, 8 y 12 s (tiempo de juego), alternando dirección inicial izquierda/derecha. Un espectro comido vuelve a la guarida al instante y sale de nuevo 3 s después.
 - **Núcleos:** comer un núcleo vuelve vulnerables a los espectros que están fuera de la guarida durante `fearMs(nivel) = max(7000 − 600 × (nivel − 1), 2000)` ms; invierten el sentido. Los últimos 1500 ms parpadean (cada 150 ms). Comer otro núcleo reinicia el tiempo y la cadena.
 - **Choques** (en cada sub-paso, distancia entre centros < 18 px): con un espectro vulnerable, el espectro se come; con uno normal, el glotón pierde una vida.
 - **Puntuación:**
@@ -195,12 +195,12 @@ export const MAZE: readonly string[] = [
 export const PLAYER_START = { c: 15, r: 15 } as const;
 export const DEN_EXIT = { c: 15, r: 9 } as const;
 export const DEN = { c0: 12, r0: 10, c1: 18, r1: 12 } as const;
-export const BASE_PLAYER_SPEED = 7.5; // casillas/s
+export const BASE_PLAYER_SPEED = 8; // casillas/s
 export const PLAYER_SPEED_STEP = 0.25;
 export const MAX_PLAYER_SPEED = 9;
-export const BASE_CHASER_SPEED = 6.6;
+export const BASE_CHASER_SPEED = 6.2;
 export const CHASER_SPEED_STEP = 0.3;
-export const MAX_CHASER_SPEED = 9;
+export const MAX_CHASER_SPEED = 8.8;
 export const FEAR_SPEED = 4.5;
 export const BASE_FEAR_MS = 7000;
 export const FEAR_STEP_MS = 600;
@@ -208,7 +208,7 @@ export const MIN_FEAR_MS = 2000;
 export const FEAR_BLINK_MS = 1500;
 export const FEAR_BLINK_PERIOD_MS = 150;
 export const MODE_CYCLE_MS = [6000, 20000, 6000, 20000, 4000]; // dispersión, caza, …; después caza
-export const RELEASE_MS = [0, 3000, 6000, 9000];
+export const RELEASE_MS = [0, 4000, 8000, 12000];
 export const RESPAWN_MS = 3000;
 export const AMBUSH_AHEAD = 4;
 export const MIRROR_NEAR = 2;
@@ -324,7 +324,7 @@ supabase/migrations/<timestamp>_gloton_accepts_scores.sql (nuevo)
 
 - [ ] `npm run build` y `npm run lint` terminan sin errores.
 - [ ] `/games/gloton/play` muestra el laberinto con contorno violeta, los puntos, los 4 núcleos en las esquinas, el anillo amarillo del glotón y los 4 rombos en la guarida, más la pantalla de inicio con `← ↑ → ↓ / WASD MOVER · P PAUSA` y `PULSA ESPACIO PARA EMPEZAR`.
-- [ ] Nada se mueve hasta pulsar ESPACIO; tras 1 s los espectros empiezan a salir de la guarida, uno cada 3 s.
+- [ ] Nada se mueve hasta pulsar ESPACIO; tras 1 s los espectros empiezan a salir de la guarida, uno cada 4 s.
 - [ ] El HUD muestra `Puntuación` 0, `Vidas` 3 y `Nivel` `01`.
 - [ ] Las flechas y `WASD` mueven al glotón por los pasillos: gira en los cruces (también si se pulsa antes de llegar), no atraviesa paredes, se detiene contra una pared e invierte el sentido al instante. El túnel de la fila central lo lleva al otro lado.
 - [ ] Cada punto suma 10 y desaparece; cada núcleo suma 50 y vuelve vulnerables a los espectros (color `fear`, más lentos, parpadeo al final).
