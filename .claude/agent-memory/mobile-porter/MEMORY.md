@@ -1,6 +1,6 @@
 # Memoria — mobile-porter
 
-_Última actualización: 2026-12-05 (2.ª corrida nocturna, rama `spec-14-invasores-juego-real`, foco INVASORES; 1.ª: SPEC 12 RANARIA)_
+_Última actualización: 2026-12-05 (3.ª corrida, rama `spec-15-duelo-pixel-juego-real`, foco DUELO PIXEL; antes: SPEC 14 INVASORES, SPEC 12 RANARIA)_
 
 ## Cómo medir (lo que funcionó)
 
@@ -9,6 +9,8 @@ _Última actualización: 2026-12-05 (2.ª corrida nocturna, rama `spec-14-invaso
 - En horizontal `.touch-pad` es `display: contents` → su rect es 0×0; medir los `.touch-btn`.
 - Teclado virtual: aproximado achicando el viewport (55 % vertical / 45 % horizontal). Standalone: override de `matchMedia` (no hay CSS que dependa de `display-mode`).
 - Corridas nocturnas: puede haber un build de producción ya levantado (p. ej. :4517); usarlo. El script completo (8 rutas × 5 viewports + standalone + partida) tarda ~4 min: correrlo en segundo plano.
+- Sin `.env.local` en el worktree: exportar solo `NEXT_PUBLIC_SUPABASE_URL`/`_PUBLISHABLE_KEY` desde `../../../.env.local`, `npm run build` y `next start` en un puerto libre (3311 funcionó; 3100/3123 ocupados). Para jugar en el script: tap en `.crt-content`; mantener botón con CDP `Input.dispatchTouchEvent`.
+- Tras un build nuevo el modal puede salir en MODO DEMO (catálogo cacheado con `accepts_scores=false`) hasta revalidar (~1 min): no es bug mobile.
 - Ediciones de CSS hechas con `sed`/heredoc a veces no disparan el HMR de Turbopack: tocar el archivo con Edit.
 
 ## Estado por ruta (2026-12-05, después de las correcciones)
@@ -39,6 +41,13 @@ _Última actualización: 2026-12-05 (2.ª corrida nocturna, rama `spec-14-invaso
 - Modal iniciales ok (16 px, `characters`, maxLength 3).
 - Fallas heredadas (ya en SPEC 13, actualizada con medidas de INVASORES): en se el mando termina en y=740/568 al entrar; iphone/android entra justo (805/844, 821/915); iphone-land hay que desplazar 173 px; SkinPicker 24 px en ≤ 480; overlay de inicio muestra controles de teclado.
 - Menor (motor, fuera de alcance): etiquetas `×4…×1` del canvas quedan ~7 px CSS en iphone-land/se.
+
+## DUELO PIXEL (2026-12-05)
+
+- Sin scroll horizontal en `/games/duelo-pixel` ni `/play` (5 viewports + standalone emulado); detalle sin objetivos < 44 px.
+- Canvas 4:3 ok en todos. Mando `▲ ▼` (grupo derecho vacío → centrado): 60 px (56 en se), 8–10 px de separación. Tap en el overlay empieza; mantener ▲ no desplaza la página; rotar con ▼ mantenido no lo deja pegado.
+- Corregido: en horizontal ▲ ▼ quedaban en fila al pie de la columna; ahora apilados (`:has(> .touch-btn-up + .touch-btn-down:last-child)`), centrados con el CRT. En vertical se dejó la fila (apilar suma 68 px y deja de entrar en iphone).
+- Heredadas (SPEC 13, actualizada): se mando termina y=724/568; iphone-land desplazar ~180 px; SkinPicker 24 px; overlay de inicio en se 202/201 px (título en 2 líneas toca el borde).
 
 ## Corregido el 2026-12-05 (`app/globals.css`)
 
