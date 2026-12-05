@@ -7,9 +7,6 @@ _Última actualización: 2026-12-05 · mantenido por el agente `game-planner`_
 - [ ] **RANARIA** (`ranaria`) — ARCADE, cruce de carriles con timer · convertir simulado · costo M · encaje 24/30 — sugerido 2026-12-04
   - Por qué: mecánica nueva (timing/esquiva sin disparo), pero sería el 3er ARCADE real.
   - Siguiente paso: `/add-game ranaria`
-- [ ] **GLOTÓN** (`gloton`) — ARCADE, maze-chase · convertir simulado · costo L · encaje 21/30 — sugerido 2026-12-04
-  - Por qué: muy buen loop de score, pero IA de perseguidores + laberinto propio es lo más caro, y exige mucho cuidado de originalidad.
-  - Siguiente paso: `/add-game gloton`
 
 ### Diseños nuevos (ronda de 20, 2026-12-04)
 
@@ -76,6 +73,7 @@ _Última actualización: 2026-12-05 · mantenido por el agente `game-planner`_
 
 ## En curso
 
+- [ ] **GLOTÓN** (`gloton`) — ARCADE, persecución en laberinto propio con núcleos · SPEC 16 · PR https://github.com/juanignaciorc/05-arcade-vault/pull/27 (nightly-game-builder, 2026-12-05)
 - [ ] **DUELO PIXEL** (`duelo-pixel`) — VERSUS, duelo de paletas vs escalera de rivales CPU · SPEC 15 · PR https://github.com/juanignaciorc/05-arcade-vault/pull/26 (nightly-game-builder, 2026-12-05)
 - [ ] **INVASORES** (`invasores`) — SHOOTER, fixed shooter por oleadas (variante MAREA) · SPEC 14 · PR https://github.com/juanignaciorc/05-arcade-vault/pull/25 (nightly-game-builder, 2026-12-05)
 

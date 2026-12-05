@@ -2,6 +2,15 @@
 
 Una entrada por ejecución (la más reciente arriba). Mantener < 150 líneas.
 
+## 2026-12-05 (3ª ejecución, continuada a pedido) · GLOTÓN
+
+- Juego: `gloton` · Spec: `specs/16-gloton-juego-real.md` (diseño nuevo: laberinto 31×23 generado una vez con semilla, anillo + rombos, IA cazador/emboscador/espejo/errante) · Rama: `spec-16-gloton-juego-real` · PR: https://github.com/juanignaciorc/05-arcade-vault/pull/27 · Resultado: ok (la noche quedó en draft por límite de uso; el usuario pidió continuar y se terminó en la misma sesión)
+- Migración aplicada con el MCP → versión `20261205212057`; archivo local creado después con esa versión.
+- Ya no quedan juegos simulados en el catálogo: la próxima noche termina en `nada-que-hacer` salvo que el usuario elija un diseño nuevo.
+- **Lección:** el generador de laberintos con semilla + validador (conexo, sin callejones, simétrico) es rápido y garantiza originalidad; guardar el script en el scratchpad no alcanza, la spec documenta cómo se hizo.
+- **Lección:** un bot BFS que calcula desde la casilla que *deja* oscila a mitad de casilla; calcular desde la casilla destino y no pedir la inversa salvo peligro.
+- **Lección:** el límite de uso puede cortar la noche: commitear y pushear temprano (spec + cada paso) para que una PR draft tenga algo útil.
+
 ## 2026-12-05 (2ª ejecución) · DUELO PIXEL
 
 - Juego: `duelo-pixel` · Spec: `specs/15-duelo-pixel-juego-real.md` (diseño nuevo: escalera de rivales CPU, 3 goles por rival, vidas = goles recibidos; sin 2 jugadores, se corrigió el `long` del catálogo) · Rama: `spec-15-duelo-pixel-juego-real` · PR: https://github.com/juanignaciorc/05-arcade-vault/pull/26 · Resultado: ok
