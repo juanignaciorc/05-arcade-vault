@@ -40,6 +40,7 @@ Subagents (`.claude/agents/`):
 
 - `game-planner` — plans and decides which game to add next (reads the catalog, `references/implemented-games.md`, `specs/` and `references/started-games/`; scores 3–5 candidates and recommends one, ending with `/add-game <id>`). Writes no code or specs. Keeps a persistent memory of past suggestions in `.claude/agent-memory/game-planner/MEMORY.md` (never re-proposes discarded/implemented games) and maintains the human-facing to-do `references/game-suggestions-todo.md` (Pendientes / En curso / Hechos / Descartados). Both files must stay in sync; commit them.
 - `game-jam` — given a theme, designs 3 original games and writes, for each, `specs/game-jam/<game-id>/spec.md` (technical spec in the SPEC 07–09 format, `Status: Draft`, unnumbered) and `diseno.md` (game design doc), plus an index in `specs/game-jam/README.md`. Writes no code. A chosen game goes to `/add-game <id>`, which turns it into a numbered spec.
+- `skin-designer` — audits that every playable game (ids in `PLAYABLE_GAMES`) has at least 3 skins — `classic` (default, the current `COLORS`), `neon`, `retro` — in `lib/<game>/skins.ts`, and that each passes measured WCAG contrast minimums on a dark background. While no skin system exists it writes the spec (`specs/NN-skins-por-juego.md`, Draft) instead of code; once it exists it fixes palettes only inside `skins.ts`. Memory in `.claude/agent-memory/skin-designer/MEMORY.md`.
 
 ## SKills
 
