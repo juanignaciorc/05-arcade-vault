@@ -4,7 +4,7 @@ _Última actualización: 2026-12-05_
 
 ## Estado de skins por juego
 
-Sistema de skins: **implementado** (SPEC 10) — `lib/skins.ts`, `components/SkinPicker.tsx` en `GamePlayer`. Aplica modo 3.2 (corregir solo en `skins.ts`). INVASORES (SPEC 14) y DUELO PIXEL (SPEC 15) nacen con skins. Único simulado restante: `gloton`. TETRIS, BLOCK BUSTER y SNAKE siguen sin `skins.ts` (spec siguiente).
+Sistema de skins: **implementado** (SPEC 10) — `lib/skins.ts`, `components/SkinPicker.tsx` en `GamePlayer`. Aplica modo 3.2 (corregir solo en `skins.ts`). INVASORES (SPEC 14), DUELO PIXEL (SPEC 15) y GLOTÓN (SPEC 16) nacen con skins. Ya no quedan juegos simulados. TETRIS, BLOCK BUSTER y SNAKE siguen sin `skins.ts` (spec siguiente).
 
 | Juego (id)                    | Motor               | classic        | neon  | retro |
 | ----------------------------- | ------------------- | -------------- | ----- | ----- |
@@ -15,6 +15,7 @@ Sistema de skins: **implementado** (SPEC 10) — `lib/skins.ts`, `components/Ski
 | RANARIA (`ranaria`)           | `lib/ranaria/`      | ok             | ok    | ok    |
 | INVASORES (`invasores`)       | `lib/invasores/`    | ok             | ok    | ok    |
 | DUELO PIXEL (`duelo-pixel`)   | `lib/duelo-pixel/`  | ok             | ok    | ok    |
+| GLOTÓN (`gloton`)             | `lib/gloton/`       | ok             | ok    | ok    |
 
 ROCAS: re-medido 2026-12-05, sin cambios. Peor caso: neon `powerUp/flame #ff006e` sobre `#0a0a0f` = 5.15:1.
 Excepción aceptada: classic `particle #ff006e` = 5.48:1 (sobre rango decoración 1.5–3), por fidelidad 1:1; se desvanece con alfa.
@@ -24,6 +25,8 @@ RANARIA (SPEC 12, rama `spec-12-ranaria-juego-real`, sin commitear): auditado 20
 INVASORES (SPEC 14, rama `spec-14-invasores-juego-real`): auditado 2026-12-05. 17 claves idénticas, sin literales de color en motor/bridge. Peor caso: classic `emitter #b026ff` sobre `#000` = 4.57:1. Corrección: retro `shield #9ff0a8 → #d8ffdb` (vs drone era 1.27:1 y 3°; ahora 1.57:1; retro baja a 6 colores). La tabla de paletas de la spec 14 quedó con el valor viejo.
 Pares justos INVASORES: classic drone/shield (#00ff88/#00f5ff) y neon drone/emitter (#00f5ff/#00ff88) pasan solo por tono (30°). neon emitterCore #ff006e sobre relleno 25% del emisor verde = 2.81:1 (no exigido; hue 179°).
 DUELO PIXEL (SPEC 15, rama `spec-15-duelo-pixel-juego-real`): auditado 2026-12-05. 11 claves idénticas, sin literales de color en motor/bridge, `setSkin` valida id. Peor caso: neon `cpu #ff006e` sobre `#0a0a0f` = 5.15:1. Correcciones retro: `flash #6fdc80 → #2e9e45` (era = cpu: el golpe de la CPU no destellaba; ahora 2.01 vs cpu, 3.16 vs player, 5.79 vs bg) y `line #163f20 → #143a1d` (vs net 1.48 → 1.58; vs bg 1.57). La tabla de paletas de la spec 15 quedó con los valores viejos.
+GLOTÓN (SPEC 16, rama `spec-16-gloton-juego-real`): auditado 2026-12-05. 15 claves idénticas, sin literales de color en motor/bridge, `setSkin` valida id. Peor caso: classic `wall #b026ff` sobre `#000` = 4.57:1 (4.37 vs wallFill). Correcciones: neon `core #00ff88 → #e6e9ff` (era = wanderer) y `dot #e6e9ff → #b4b8d8` (vs core 1.62, vs fear 1.83); retro hunter/mirror/wanderer → `#6fdc80` (eran 9 colores y hunter/wanderer vs player 1.11/1.14). Cabecera corregida (decía peor neon fear 5.54; real hunter 5.15). La tabla de paletas de la spec 16 quedó con los valores viejos.
+Pares justos GLOTÓN: classic ambusher/mirror 30°, neon mirror/fear 36°. Aceptado por forma: classic fear/dot 1.33 (rombo 22px vs punto 4px).
 Pares justos DUELO PIXEL: classic/neon `flash #e6e9ff` vs player (1.13/1.10 lum, pasan por tono 50°/170° pero ink es poco saturado).
 
 ## Notas técnicas
@@ -35,6 +38,7 @@ Pares justos DUELO PIXEL: classic/neon `flash #e6e9ff` vs player (1.13/1.10 lum,
 - RANARIA: el canvas queda cubierto entero por zonas (12 filas × 50); `background` solo se ve en faros/cabina de vehículos.
 - Roles INVASORES (spec 14): cannon ≥7; drone/shield/emitter/shot/enemyShot/danger/cannonHit/emitterCore/zoneLabelActive ≥4.5; star/line/zoneLabel/pushMark 1.5–3. Enemigos = relleno 25% + contorno 2px. Extra que mido: emitterCore vs relleno del emisor, distinguibilidad entre los 3 enemigos y disparo propio/enemigo.
 - Roles DUELO PIXEL (spec 15): player ≥7; cpu/ball/pip/flash/edge ≥4.5; line/net/pipEmpty 1.5–3; trail = tono de pelota (alfa ≤0.5). Extra que mido: flash vs player Y vs cpu (una sola clave para ambas paletas), line vs net, ball vs player/cpu.
+- Roles GLOTÓN (spec 16): player ≥7; hunter/ambusher/mirror/wanderer/fear/fearBlink/dot/core/wall/flash ≥4.5; door deco; wallFill = superficie oscura; eye sobre relleno de cada espectro (vulnerables sin ojos). Extra: dot vs core, wall vs wallFill, espectros+fear+player entre sí.
 - Capturas: Playwright vía caché de npx (sin navegadores propios) → usar `chromium.launch({ channel: "msedge" })`; poner `av:skin:<id>` en localStorage, recargar, Espacio.
 
 ## Decisiones del usuario
@@ -53,6 +57,8 @@ Pares justos DUELO PIXEL: classic/neon `flash #e6e9ff` vs player (1.13/1.10 lum,
 - retro RANARIA verde fósforo: 4 tonos de primer plano (#d8ffdb, #6fdc80, #2e9e45, #1a5c29) + 4 fondos casi negros (bg/road/river/bank) = 8 colores. Compromiso aceptado: supera 4–6 porque las zonas necesitan fondos distintos. Pares del mismo tono separados por luminancia (mín. 1.57). Rana = camión = meta ocupada = timerLow (#d8ffdb): con 4 tonos no hay hueco ≥1.5; se distinguen por forma.
 - Pares justos (pasan solo por tono, 30°): classic rana/nenúfar (#00ff88/#00f5ff), neon furgón/camión (#00ff88/#00f5ff).
 
+- retro GLOTÓN verde fósforo, 6 colores (#050a06, #0b1a0e, #1a5c29, #2e9e45, #6fdc80, #d8ffdb); 4 espectros = punto (#6fdc80); fear = wall (#2e9e45); player = core = flash (#d8ffdb).
+
 ## Historial
 
 - 2026-12-05: agente creado; auditoría ROCAS → `specs/10-skins-por-juego.md`.
@@ -60,3 +66,4 @@ Pares justos DUELO PIXEL: classic/neon `flash #e6e9ff` vs player (1.13/1.10 lum,
 - 2026-12-05: auditoría completa tras SPEC 12; RANARIA ok en las 3 skins (sin correcciones); capturas en `.playwright/screenshots/skins/ranaria-*.png`.
 - 2026-12-05: auditoría tras SPEC 14; INVASORES ok en las 3 skins tras corregir retro `shield`. Sin dev server: sin capturas. lint ok, tsc 0 errores.
 - 2026-12-05: auditoría tras SPEC 15; DUELO PIXEL ok en las 3 skins tras corregir retro `flash` y `line`. Sin dev server: sin capturas. lint ok, tsc 0 errores.
+- 2026-12-05: auditoría tras SPEC 16; GLOTÓN ok en las 3 skins tras corregir neon `core`/`dot` y retro espectros. Sin dev server: sin capturas. lint ok, tsc 0 errores.

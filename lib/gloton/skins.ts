@@ -1,9 +1,14 @@
 // GLOTÓN palettes (SPEC 16). WCAG 2.x contrast vs each skin's background, measured 2026-12-05:
 // - player ≥ 7:1 — classic 19.19, neon 18.05, retro 18.29
 // - chasers, fear, fearBlink, dot, core, wall, flash ≥ 4.5:1 — worst cases:
-//   classic wall 4.57, neon fear 5.54, retro wall/fear 5.79
-// - decoration (wallFill, door, eye) not required as content
-// Retro is a green phosphor palette: the 4 chasers are 4 greens (told apart by behavior and position).
+//   classic wall 4.57 (4.37 vs wallFill), neon hunter 5.15, retro wall/fear 5.79
+// - decoration: door 2.64 / 2.00 / 2.48; wallFill is a dark surface (≤ 1.11, luminance ≤ 0.05)
+// - eye over each chaser fill ≥ 5.15 (classic 5.48, neon 5.15, retro 11.62)
+// - distinguishable (luminance ≥ 1.5:1 or hue ≥ 25°): classic/neon chasers, fear and player
+//   pairwise; dot vs core (classic 2.62, neon 1.62). Tight pairs (hue only): classic
+//   ambusher/mirror 30°, neon mirror/fear 36°.
+// Retro is a 6-color green phosphor palette: the 4 chasers share #6fdc80 (told apart by
+// behavior and position, like SPEC 14/15); player 1.57 and fear 2.01 vs chasers.
 
 import { DEFAULT_SKIN, SKIN_NAMES, type SkinBase, type SkinId } from "../skins";
 
@@ -60,8 +65,8 @@ export const SKINS: Record<SkinId, GlotonSkin> = {
     wallFill: "#04181c",
     door: "#5a2f7a",
     flash: "#e6e9ff", // --ink
-    dot: "#e6e9ff", // --ink
-    core: "#00ff88", // --green
+    dot: "#b4b8d8", // between --ink-dim and --ink
+    core: "#e6e9ff", // --ink
     player: "#f5ff00", // --yellow
     hunter: "#ff006e", // --magenta
     ambusher: "#ff8c42",
@@ -82,10 +87,10 @@ export const SKINS: Record<SkinId, GlotonSkin> = {
     dot: "#6fdc80",
     core: "#d8ffdb",
     player: "#d8ffdb",
-    hunter: "#9cffa8",
+    hunter: "#6fdc80",
     ambusher: "#6fdc80",
-    mirror: "#58c86a",
-    wanderer: "#b8f5c0",
+    mirror: "#6fdc80",
+    wanderer: "#6fdc80",
     fear: "#2e9e45",
     fearBlink: "#d8ffdb",
     eye: "#050a06",

@@ -136,7 +136,7 @@ export interface GlotonSkin extends SkinBase {
 export const SKINS: Record<SkinId, GlotonSkin>; // classic, neon, retro
 ```
 
-Paletas iniciales (las audita `skin-designer`; los ratios medidos van en la cabecera de `skins.ts`):
+Paletas (auditadas por `skin-designer` el 2026-12-05; los ratios medidos van en la cabecera de `skins.ts`):
 
 | Clave      | classic   | neon      | retro     |
 | ---------- | --------- | --------- | --------- |
@@ -145,13 +145,13 @@ Paletas iniciales (las audita `skin-designer`; los ratios medidos van en la cabe
 | wallFill   | `#12001f` | `#04181c` | `#0b1a0e` |
 | door       | `#4a4f70` | `#5a2f7a` | `#1a5c29` |
 | flash      | `#e6e9ff` | `#e6e9ff` | `#d8ffdb` |
-| dot        | `#8a8fb5` | `#e6e9ff` | `#6fdc80` |
-| core       | `#e6e9ff` | `#00ff88` | `#d8ffdb` |
+| dot | `#8a8fb5` | `#b4b8d8` | `#6fdc80` |
+| core | `#e6e9ff` | `#e6e9ff` | `#d8ffdb` |
 | player     | `#f5ff00` | `#f5ff00` | `#d8ffdb` |
-| hunter     | `#ff006e` | `#ff006e` | `#9cffa8` |
+| hunter | `#ff006e` | `#ff006e` | `#6fdc80` |
 | ambusher   | `#00f5ff` | `#ff8c42` | `#6fdc80` |
-| mirror     | `#00ff88` | `#c48cff` | `#58c86a` |
-| wanderer   | `#ff8c42` | `#00ff88` | `#b8f5c0` |
+| mirror | `#00ff88` | `#c48cff` | `#6fdc80` |
+| wanderer | `#ff8c42` | `#00ff88` | `#6fdc80` |
 | fear       | `#5c6bff` | `#6a7bff` | `#2e9e45` |
 | fearBlink  | `#e6e9ff` | `#e6e9ff` | `#d8ffdb` |
 | eye        | `#000000` | `#0a0a0f` | `#050a06` |
@@ -362,7 +362,8 @@ Todas las decisiones fueron tomadas por **nightly-game-builder (opción recomend
 - **Yes:** movimiento por casillas con dirección deseada recordada y giro solo en el centro. Es el control más predecible con teclado y con el mando táctil (cruz como SNAKE/RANARIA).
 - **Yes:** puntuación 10 / 50 / 200·2^k / 1000·nivel y vida extra cada 10.000 (máx. 5). Una partida buena de 3–4 laberintos ronda los 25.000–40.000 puntos; el tope de 9.999.999 no se alcanza en la práctica pero está.
 - **Yes:** sin texto `LISTO` en el canvas: la espera de 1 s con todo quieto marca el arranque. El contrato prohíbe textos de estado en el canvas.
-- **Yes:** 3 skins con contraste medido (SPEC 10). En `retro` los espectros son 4 verdes distintos (se distinguen por comportamiento y posición, como en SPEC 14/15).
+- **Yes:** 3 skins con contraste medido (SPEC 10). En `retro` los 4 espectros comparten `#6fdc80` (se distinguen por comportamiento y posición, como en SPEC 14/15).
+- **Yes:** en `neon`, `core` `#e6e9ff` y `dot` `#b4b8d8`; en `retro`, espectros `#6fdc80`. Corregido por `skin-designer` en la auditoría: el `core` neón era idéntico al errante (`#00ff88`) y en `retro` el cazador y el errante quedaban a 1,11–1,14:1 del glotón.
 - **Yes:** ESPACIO como tecla de inicio, como los demás juegos; no tiene otra función durante el juego.
 - **Yes:** migración aplicada con el MCP de Supabase (`apply_migration`). Decidido por nightly-game-builder: es la vía del flujo nocturno.
 - **No:** sonido y fruta. Fuera de scope.
