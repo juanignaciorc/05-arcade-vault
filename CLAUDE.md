@@ -39,6 +39,7 @@ Skills installed in this repo (`.claude/skills/`, mirrored in `.agents/skills/`;
 Subagents (`.claude/agents/`):
 
 - `game-planner` — plans and decides which game to add next (reads the catalog, `references/implemented-games.md`, `specs/` and `references/started-games/`; scores 3–5 candidates and recommends one, ending with `/add-game <id>`). Writes no code or specs. Keeps a persistent memory of past suggestions in `.claude/agent-memory/game-planner/MEMORY.md` (never re-proposes discarded/implemented games) and maintains the human-facing to-do `references/game-suggestions-todo.md` (Pendientes / En curso / Hechos / Descartados). Both files must stay in sync; commit them.
+- `game-jam` — given a theme, designs 3 original games and writes, for each, `specs/game-jam/<game-id>/spec.md` (technical spec in the SPEC 07–09 format, `Status: Draft`, unnumbered) and `diseno.md` (game design doc), plus an index in `specs/game-jam/README.md`. Writes no code. A chosen game goes to `/add-game <id>`, which turns it into a numbered spec.
 
 ## SKills
 
