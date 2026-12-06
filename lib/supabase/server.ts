@@ -33,7 +33,8 @@ export async function createClient() {
           );
         } catch {
           // Cookies cannot be written from a Server Component. This is safe to
-          // ignore: the proxy added by the auth spec will refresh sessions.
+          // ignore: proxy.ts (lib/supabase/proxy.ts) refreshes the session on
+          // every request. Server Actions and Route Handlers can write them.
         }
       },
     },

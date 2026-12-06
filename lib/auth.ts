@@ -1,0 +1,121 @@
+// Constants, validation and player-facing messages for authentication (SPEC 18).
+// Shared by the auth Server Actions, the route handlers and the auth forms:
+// framework-free, safe to import from client and server code.
+
+export const ALIAS_RE = /^[a-z0-9_]{3,16}$/;
+export const PASSWORD_MIN = 8;
+export const DEFAULT_NEXT = "/games";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_MAX = 254;
+
+export type OAuthProvider = "google" | "github";
+export const OAUTH_PROVIDERS: readonly OAuthProvider[] = ["google", "github"];
+
+export function isOAuthProvider(value: unknown): value is OAuthProvider {
+  return (
+    typeof value === "string" &&
+    (OAUTH_PROVIDERS as readonly string[]).includes(value)
+  );
+}
+
+export type AuthField = "alias" | "email" | "password";
+
+export type AuthResult =
+  | { ok: true; notice?: string }
+  | { ok: false; error: string; field?: AuthField };
+
+/** Fixed, player-facing error messages. Raw Supabase/Postgres errors are never shown. */
+export const AUTH_ERRORS = {
+  aliasFormat: "ALIAS: 3 A 16 CARACTERES, MINÚSCULAS, NÚMEROS O _",
+  aliasTaken: "ESE ALIAS YA ESTÁ EN USO",
+  email: "EMAIL INVÁLIDO",
+  passwordShort: "LA CONTRASEÑA DEBE TENER AL MENOS 8 CARACTERES",
+  passwordMismatch: "LAS CONTRASEÑAS NO COINCIDEN",
+  invalidCredentials: "EMAIL O CONTRASEÑA INCORRECTOS",
+  emailNotConfirmed: "CONFIRMA TU EMAIL ANTES DE ENTRAR",
+  rateLimit: "DEMASIADOS INTENTOS. ESPERA UN MINUTO",
+  link: "EL ENLACE NO ES VÁLIDO O YA VENCIÓ",
+  oauth: "NO SE PUDO ENTRAR CON GOOGLE/GITHUB",
+  generic: "NO SE PUDO CONECTAR. INTÉNTALO DE NUEVO",
+} as const;
+
+/** Notices shown after an action that succeeded (or that must look like it did). */
+export const AUTH_NOTICES = {
+  signUp: "REVISA TU CORREO: TE ENVIAMOS UN ENLACE PARA ACTIVAR LA CUENTA",
+  resetSent: "SI EL EMAIL ESTÁ REGISTRADO, TE ENVIAMOS UN ENLACE",
+  passwordUpdated: "CONTRASEÑA ACTUALIZADA",
+} as const;
+
+/** Values of the `?error=` query param that route handlers send back to /auth. */
+export type AuthErrorParam = "link" | "oauth";
+
+export function errorFromParam(
+  param: string | null | undefined,
+): string | null {
+  if (param === "link") return AUTH_ERRORS.link;
+  if (param === "oauth") return AUTH_ERRORS.oauth;
+  return null;
+}
+
+/**
+ * Maps a Supabase Auth error code to a fixed message. Unknown codes fall back to
+ * the generic message; the raw error is never returned to the player.
+ */
+export function authErrorMessage(code: string | undefined): {
+  error: string;
+  field?: AuthField;
+} {
+  switch (code) {
+    case "invalid_credentials":
+      return { error: AUTH_ERRORS.invalidCredentials };
+    case "email_not_confirmed":
+      return { error: AUTH_ERRORS.emailNotConfirmed, field: "email" };
+    case "weak_password":
+      return { error: AUTH_ERRORS.passwordShort, field: "password" };
+    case "email_address_invalid":
+      return { error: AUTH_ERRORS.email, field: "email" };
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return { error: AUTH_ERRORS.rateLimit };
+    case "otp_expired":
+    case "flow_state_expired":
+    case "flow_state_not_found":
+    case "bad_code_verifier":
+      return { error: AUTH_ERRORS.link };
+    default:
+      return { error: AUTH_ERRORS.generic };
+  }
+}
+
+/**
+ * Only internal paths are accepted as a post-login destination: must start with
+ * "/" but not "//" (protocol-relative) nor "/\" (some browsers treat it as "//").
+ * Anything else falls back to DEFAULT_NEXT, so `next` can never be an open redirect.
+ */
+export function safeNext(next: unknown): string {
+  if (typeof next !== "string") return DEFAULT_NEXT;
+  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\"))
+    return DEFAULT_NEXT;
+  return next;
+}
+
+// ─── field validation (same rules on the form and in the Server Actions) ──
+
+export function validateAlias(alias: string): AuthResult | null {
+  return ALIAS_RE.test(alias)
+    ? null
+    : { ok: false, error: AUTH_ERRORS.aliasFormat, field: "alias" };
+}
+
+export function validateEmail(email: string): AuthResult | null {
+  return email.length <= EMAIL_MAX && EMAIL_RE.test(email)
+    ? null
+    : { ok: false, error: AUTH_ERRORS.email, field: "email" };
+}
+
+export function validatePassword(password: string): AuthResult | null {
+  return password.length >= PASSWORD_MIN
+    ? null
+    : { ok: false, error: AUTH_ERRORS.passwordShort, field: "password" };
+}

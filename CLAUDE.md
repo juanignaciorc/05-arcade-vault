@@ -4,11 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Arcade Vault — a platform for playing games online and competing for the highest score. Next.js App Router + TypeScript + Tailwind v4, with Supabase as the database (game catalog + anonymous scores) and Resend for the contact form.
+Arcade Vault — a platform for playing games online and competing for the highest score. Next.js App Router + TypeScript + Tailwind v4, with Supabase as the database (game catalog + scores) and auth (email/password + Google/GitHub), and Resend for the contact form (and, via Supabase's custom SMTP, the auth emails).
 
-Implemented so far (see `specs/01`–`16`; SPEC 13 — installable PWA — is still `Draft`; SPEC 17 — skins for TETRIS, BLOCK BUSTER and SNAKE — is `Approved` and implemented on its branch, pending review):
+Implemented so far (see `specs/01`–`16`; SPEC 13 — installable PWA — is still `Draft`; SPEC 17 — skins for TETRIS, BLOCK BUSTER and SNAKE — is `Approved` and implemented on its branch, pending review; SPEC 18 — real authentication — is `Approved` and implemented on its branch, pending review):
 
-- Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth (auth is **visual only** — no session is created).
+- Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth.
+- Real authentication (SPEC 18) with Supabase Auth: sign-up with alias + email + password (email confirmation required), login with password or Google/GitHub (OAuth PKCE), password recovery, sign-out. The Nav shows the alias + `SALIR`. No route requires a session: playing and rankings stay public; scores saved with a session also store `user_id`. Dashboard setup (providers, SMTP, templates, redirect URLs) is manual: `references/supabase-auth-setup.md`.
 - Game catalog and leaderboard read from Supabase.
 - Eight real, playable games with saved scores (details and how to add more in `references/implemented-games.md`):
 
@@ -76,7 +77,7 @@ Each agent's full behavior, rules and limits are in its definition file; read it
 
 - **Next.js 16.4.6 / React 19.3** — APIs may differ from older training data; per `AGENTS.md`, consult `node_modules/next/dist/docs/` for the installed version's behavior before assuming standard Next.js conventions.
 - `next.config.ts` flags that change framework behavior:
-  - `cacheComponents: true` — data caching is opt-in with `'use cache'` + `cacheTag`/`cacheLife`; dynamic APIs (`cookies()`, `usePathname` on unknown params) need `Suspense` boundaries. `app/layout.tsx` wraps `<Nav />` in `Suspense` for this reason.
+  - `cacheComponents: true` — data caching is opt-in with `'use cache'` + `cacheTag`/`cacheLife`; dynamic APIs (`cookies()`, `usePathname` on unknown params) need `Suspense` boundaries. `app/layout.tsx` wraps `<Nav />` in `Suspense` for this reason (it also reads the session); `/auth` and `/auth/reset` wrap their search-param/session readers the same way.
   - `partialPrefetching: true`
   - `experimental.agentFeedback: true`
 - Tailwind CSS v4 is wired through Turbopack via a custom loader rule in `next.config.ts` (`@tailwindcss/turbopack`), not PostCSS — don't add `tailwind.config.js`/PostCSS config. `app/globals.css` imports only Tailwind's theme + utilities (**no preflight**: the template's own base styles are the reset). Theme tokens (`bg-bg`, `text-ink`, `text-neon-cyan`, `font-pixel`, …) are mapped in `@theme inline` from the `:root` variables copied from `references/templates/styles.css`. Game covers are `cover-*` classes in the same file.
@@ -91,6 +92,7 @@ Copy `.env.example` to `.env.local`:
 
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — public by design; data is protected by RLS. Never use the `service_role` key.
 - `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` — contact form (server-only).
+- `SITE_URL` — base URL without trailing slash (server-only, e.g. `http://localhost:3000`); builds the auth links (email confirmation, recovery, OAuth `redirectTo`). Must match Supabase's Redirect URLs.
 
 Supabase clients read env vars inside the function, never at module level, so `npm run build` works without them.
 
@@ -98,7 +100,9 @@ Supabase clients read env vars inside the function, never at module level, so `n
 
 ### Routes (`app/`)
 
-- `/` home landing · `/games` library (category filter) · `/games/[id]` detail + leaderboard · `/games/[id]/play` player · `/hall-of-fame` · `/about` (contact form → `app/about/actions.ts`, Resend, honeypot field) · `/auth` (visual only) · `not-found.tsx`.
+- `/` home landing · `/games` library (category filter) · `/games/[id]` detail + leaderboard · `/games/[id]/play` player · `/hall-of-fame` · `/about` (contact form → `app/about/actions.ts`, Resend, honeypot field) · `/auth` (login / sign-up / forgot views; `?next=` internal path validated by `safeNext`, `?error=link|oauth`, `?mode=forgot`) · `/auth/confirm` (route handler: email links → `verifyOtp`) · `/auth/callback` (route handler: OAuth code → session) · `/auth/reset` (new password, needs the recovery session) · `not-found.tsx`.
+- Auth Server Actions live in `app/auth/actions.ts` (`signIn`, `signUp`, `signInWithOAuth`, `requestPasswordReset`, `updatePassword`, `signOut`). Like `saveScore`, they return only fixed Spanish messages (`lib/auth.ts`), never raw Supabase errors.
+- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts` `updateSession`: refreshes the Supabase session cookies on every page request (`getClaims()`) and redirects `/auth` to `next`/`/games` when already signed in.
 - `/games/[id]` pages use `generateStaticParams` from the catalog.
 
 ### Data layer (`lib/`)
@@ -107,18 +111,21 @@ Supabase clients read env vars inside the function, never at module level, so `n
 - `lib/catalog.ts` (`getGames`, `getGame`) and `lib/scores.ts` (leaderboards) are `server-only`, cached with `'use cache'` and tags `games`, `scores`, `scores:<gameId>`.
 - `lib/games.ts` holds the shared types (`Game`, `ScoreRow`, `GameCategory`, `CATS`); `lib/home.ts`, `lib/about.ts`, `lib/contact.ts` hold page content/validation.
 - `lib/skins.ts` (SPEC 10) — shared skin contract (`SkinId`: `classic` | `neon` | `retro`, `DEFAULT_SKIN`, localStorage persistence used by `GamePlayer` + `components/SkinPicker.tsx`). Each game's palettes live in `lib/<game>/skins.ts`.
+- `lib/auth.ts` (SPEC 18) — framework-free auth rules shared by forms and actions: `ALIAS_RE`, `PASSWORD_MIN` (8), `safeNext`, validators, `AUTH_ERRORS`/`AUTH_NOTICES`, Supabase error-code mapping.
+- `lib/session.ts` (SPEC 18, `server-only`) — `getCurrentProfile()` → `{ alias } | null`. Per request (cookies + `await connection()`, because `getClaims()` reads `Date.now()`): never inside `'use cache'`. `components/Nav.tsx` is a Server Component that calls it and renders the client `components/NavView.tsx`.
 - `lib/input.ts` (SPEC 11) — shared input contract (`GameAction`, `GameInput`): keyboard and `components/TouchPad.tsx` both drive engines through it.
 
 ### Database (`supabase/migrations/`)
 
-- Tables `games` (catalog; `accepts_scores` flag, `sort_order`, `cover`, `color`) and `scores` (`game_id`, 3-char `initials` `^[A-Z0-9]{3}$`, `score` 0–9,999,999).
+- Tables `games` (catalog; `accepts_scores` flag, `sort_order`, `cover`, `color`), `scores` (`game_id`, 3-char `initials` `^[A-Z0-9]{3}$`, `score` 0–9,999,999, nullable `user_id` → `auth.users` `on delete set null`) and `profiles` (SPEC 18: `id` → `auth.users`, unique `alias` `^[a-z0-9_]{3,16}$`).
+- `profiles` rows are created only by the `on_auth_user_created` trigger (`handle_new_user`): the alias chosen at sign-up, or one auto-generated for OAuth users (`_2`, `_3`… suffix on collision; it never fails). `is_alias_available(text)` (security definer, callable by `anon`) backs the sign-up check.
 - Views `leaderboard` (rank per game; tie → oldest score wins) and `game_stats` (best, count).
-- RLS: public read; anonymous insert only into games with `accepts_scores = true`. Only `game_id, initials, score` are insertable.
+- RLS: public read of `games`/`scores`; `scores` read is granted **per column, without `user_id`** (never `select *` on `scores`). Insert only into games with `accepts_scores = true`, and `user_id` must be null or `auth.uid()`. Insertable: `game_id, initials, score` (+ `user_id` for `authenticated`). `profiles`: each user reads only their own row.
 - Making a game score-enabled = a migration that sets `accepts_scores = true`.
 
 ### Saving scores
 
-`saveScore` in `app/games/[id]/play/actions.ts` validates initials/score/game (same rules are enforced again in the DB), inserts via the public client, then `updateTag("scores:<id>")` + `updateTag("scores")`. It only returns fixed Spanish player-facing error messages, never raw DB errors.
+`saveScore` in `app/games/[id]/play/actions.ts` validates initials/score/game (same rules are enforced again in the DB), then inserts: with a session, via the cookie-bound `server.ts` client with `user_id` from `getClaims()` (RLS checks it; it never comes from the browser); without one, via the public client. Then `updateTag("scores:<id>")` + `updateTag("scores")`. It only returns fixed Spanish player-facing error messages, never raw DB errors.
 
 ### Real games (pattern from SPEC 05, used by every game)
 
