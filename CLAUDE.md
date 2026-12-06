@@ -6,11 +6,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault — a platform for playing games online and competing for the highest score. Next.js App Router + TypeScript + Tailwind v4, with Supabase as the database (game catalog + anonymous scores) and Resend for the contact form.
 
-Implemented so far (see `specs/01`–`15`):
+Implemented so far (see `specs/01`–`16`; SPEC 13 — installable PWA — is still `Draft`):
 
 - Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth (auth is **visual only** — no session is created).
 - Game catalog and leaderboard read from Supabase.
-- Eight real, playable games with saved scores: **ROCAS** (`rocas`, asteroids), **TETRIS** (`tetris`), **BLOCK BUSTER** (`block-buster`, breakout), **SNAKE** (`snake`), **RANARIA** (`ranaria`, road-and-river crossing, `lib/ranaria/`) and **INVASORES** (`invasores`, fixed shooter whose descending formation is pushed back by hits, `lib/invasores/`, SPEC 14) and **DUELO PIXEL** (`duelo-pixel`, paddle duel against a ladder of CPU rivals, `lib/duelo-pixel/`, SPEC 15) and **GLOTÓN** (`gloton`, maze chase with power cores in an original maze, `lib/gloton/`, SPEC 16). No simulated games remain in the catalog; `GamePlayer` still falls back to a demo match for ids without an engine.
+- Eight real, playable games with saved scores (details and how to add more in `references/implemented-games.md`):
+
+  | Id             | Name         | Genre                                           | Engine              | Spec |
+  | -------------- | ------------ | ----------------------------------------------- | ------------------- | ---- |
+  | `rocas`        | ROCAS        | asteroids                                       | `lib/asteroids/`    | 05   |
+  | `tetris`       | TETRIS       | falling blocks                                  | `lib/tetris/`       | 07   |
+  | `block-buster` | BLOCK BUSTER | breakout                                        | `lib/block-buster/` | 08   |
+  | `snake`        | SNAKE        | snake                                           | `lib/snake/`        | 09   |
+  | `ranaria`      | RANARIA      | road-and-river crossing                         | `lib/ranaria/`      | 12   |
+  | `invasores`    | INVASORES    | fixed shooter, formation pushed back by hits    | `lib/invasores/`    | 14   |
+  | `duelo-pixel`  | DUELO PIXEL  | paddle duel against a ladder of CPU rivals      | `lib/duelo-pixel/`  | 15   |
+  | `gloton`       | GLOTÓN       | maze chase with power cores in an original maze | `lib/gloton/`       | 16   |
+
+- Per-game skins (SPEC 10) and on-screen touch controls (SPEC 11).
+
+No simulated games remain in the catalog; `GamePlayer` still falls back to a demo match for ids without an engine.
 
 UI copy and specs are in Spanish; code, identifiers and comments are in English. Game names use English: always "snake"/"SNAKE", never "serpentina"; "block" not "bloque".
 
@@ -28,26 +43,28 @@ There is no test runner configured — do not assume Jest/Vitest exist. Verify U
 
 ## Workflow: Spec Driven Design
 
-Every feature is developed as a spec in `specs/NN-slug.md` (Spanish, header with `Status`, `Depends on`, `Date`, `Objective`), then implemented on its own branch and merged via PR.
+Every feature is developed as a spec in `specs/NN-slug.md` (Spanish, header with `Status`, `Depends on`, `Date`, `Objective`), then implemented on its own branch and merged via PR. Unnumbered game proposals live in `specs/game-jam/<game-id>/` (`Status: Draft`) until `/add-game` turns one into a numbered spec.
 
-Skills installed in this repo (`.claude/skills/`, mirrored in `.agents/skills/`; versions pinned in `skills-lock.json`):
+### Skills (`.claude/skills/`)
 
-- `/spec` — guided spec designer (from `Klerith/fernando-skills`). Asks questions, writes the spec section by section; no code.
-- `/spec-impl <NN-spec-name>` — implements an **Approved** spec step by step. Behavior is configured in `specs/.spec-config.yml` (`AutoCreateBranch: true` → creates `spec-NN-slug` branch; `AutoCommitSteps: false` → never commits on its own).
-- `/spec-impl-game <NN-spec-name>` — project-specific: runs `/spec-impl` (reads and follows its Phases 1–4, same rules and config) and, once the plan is implemented, runs the `skin-designer` agent and then the `mobile-porter` agent, sequentially (never in parallel). Agents' changes are not committed unless `AutoCommitSteps: true` (`spec-NN-skins`, `spec-NN-mobile`).
-- `/add-game` — project-specific skill to port a game from `references/started-games/` (or design a new original one) into the Vault with a real leaderboard. It writes the game's spec, gets it approved, then implements it following the ROCAS pattern. Its `references/` folder holds the integration contract, leaderboard steps and spec skeleton — use this skill whenever a game is added or connected to the ranking.
+- `/spec` — guided spec designer (from `Klerith/fernando-skills`, pinned in `skills-lock.json`, mirrored in `.agents/skills/`). Asks questions, writes the spec section by section; no code.
+- `/spec-impl <NN-spec-name>` — implements an **Approved** spec step by step (same origin, pin and mirror as `/spec`). Configured in `specs/.spec-config.yml`: `AutoCreateBranch: true` → creates `spec-NN-slug` branch; `AutoCommitSteps: false` → never commits on its own.
+- `/spec-impl-game <NN-spec-name>` — project-specific: runs `/spec-impl` (same phases, rules and config) and then the `skin-designer` and `mobile-porter` agents, sequentially (never in parallel). Agents' changes are only committed when `AutoCommitSteps: true` (`spec-NN-skins`, `spec-NN-mobile`).
+- `/add-game` — project-specific: ports a game from `references/started-games/` (or designs an original one) into the Vault with a real leaderboard. Writes the spec, gets it approved, then implements it following the ROCAS pattern. Its `references/` folder holds the integration contract, leaderboard steps, generalization notes and spec skeleton — use it whenever a game is added or connected to the ranking.
+- `/frontend-design` — **always** use it when building or reshaping user interfaces.
 
-Subagents (`.claude/agents/`):
+### Agents (`.claude/agents/`)
 
-- `game-planner` — plans and decides which game to add next (reads the catalog, `references/implemented-games.md`, `specs/` and `references/started-games/`; scores 3–5 candidates and recommends one, ending with `/add-game <id>`). Writes no code or specs. Keeps a persistent memory of past suggestions in `.claude/agent-memory/game-planner/MEMORY.md` (never re-proposes discarded/implemented games) and maintains the human-facing to-do `references/game-suggestions-todo.md` (Pendientes / En curso / Hechos / Descartados). Both files must stay in sync; commit them.
-- `game-jam` — given a theme, designs 3 original games and writes, for each, `specs/game-jam/<game-id>/spec.md` (technical spec in the SPEC 07–09 format, `Status: Draft`, unnumbered) and `diseno.md` (game design doc), plus an index in `specs/game-jam/README.md`. Writes no code. A chosen game goes to `/add-game <id>`, which turns it into a numbered spec.
-- `skin-designer` — audits that every playable game (ids in `PLAYABLE_GAMES`) has at least 3 skins — `classic` (default, the current `COLORS`), `neon`, `retro` — in `lib/<game>/skins.ts`, and that each passes measured WCAG contrast minimums on a dark background. While no skin system exists it writes the spec (`specs/NN-skins-por-juego.md`, Draft) instead of code; once it exists it fixes palettes only inside `skins.ts`. Memory in `.claude/agent-memory/skin-designer/MEMORY.md`.
-- `mobile-porter` — audits that every route and every playable game looks and plays well on phones, both in the mobile browser and installed as an app (PWA standalone): measures horizontal overflow, tap targets (≥ 44px), safe areas, `dvh`, orientation, virtual keyboard and the `TouchPad` (SPEC 11) across fixed viewports, with screenshots in `.playwright/screenshots/mobile/`. Fixes scoped CSS/layout issues directly; for cross-cutting changes (PWA manifest, viewport/theme color, standalone behavior) it writes a Draft spec instead. Never touches engines, `GamePlayer`/`TouchPad` logic, DB or skins. Memory in `.claude/agent-memory/mobile-porter/MEMORY.md`.
-- `game-performance-booster` — audits and mitigates performance problems in the app (bundle per route, `'use client'` boundaries, `'use cache'` tags, Suspense, Core Web Vitals, CSS animations) and in every playable game (FPS / p95 frame time under 4× CPU throttling, long tasks, per-frame allocations/GC, rAF/listener leaks in `destroy()`, `shadowBlur` cost → cached offscreen sprites, DPR). Measures before/after on a production build (Playwright + CDP, results in `.playwright/screenshots/perf/`). Applies scoped optimizations that keep visuals and gameplay identical; writes a Draft spec for cross-cutting changes (shared sprite cache, fixed-step loop, workers). Never touches DB, game rules, skin palettes or mobile layout. Memory in `.claude/agent-memory/game-performance-booster/MEMORY.md`.
+Each agent's full behavior, rules and limits are in its definition file; read it before changing or relying on its details. Persistent memory lives in `.claude/agent-memory/<agent>/MEMORY.md` (commit it).
 
-## SKills
-
-Usa siempre /frontend-design para hacer interfaces de usuario
+| Agent                      | What it does                                                                                                                                                       | Definition                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `game-planner`             | Recommends which game to add next (scores candidates, never repeats discarded/implemented ones); keeps `references/game-suggestions-todo.md` in sync. No code.     | `.claude/agents/game-planner.md`             |
+| `game-jam`                 | Given a theme, designs 3 original games and writes `spec.md` + `diseno.md` for each in `specs/game-jam/`. No code.                                                 | `.claude/agents/game-jam.md`                 |
+| `skin-designer`            | Audits/fixes that every playable game has `classic`/`neon`/`retro` skins with measured WCAG contrast; maintains `references/games-with-themes.md`.                 | `.claude/agents/skin-designer.md`            |
+| `mobile-porter`            | Audits/fixes how routes and games look and play on phones (browser and PWA standalone); writes a Draft spec for cross-cutting changes.                             | `.claude/agents/mobile-porter.md`            |
+| `game-performance-booster` | Measures and fixes app/game performance (bundle, caching, Web Vitals, FPS, GC, leaks) without changing visuals or gameplay.                                        | `.claude/agents/game-performance-booster.md` |
+| `nightly-game-builder`     | Unattended run (e.g. scheduled task): takes one still-simulated catalog game through spec → implementation → commits → PR, always choosing the recommended option. | `.claude/agents/nightly-game-builder.md`     |
 
 ## Hooks and tooling
 
@@ -80,15 +97,16 @@ Supabase clients read env vars inside the function, never at module level, so `n
 
 ### Routes (`app/`)
 
-- `/` home landing · `/games` library (category filter) · `/games/[id]` detail + leaderboard · `/games/[id]/play` player · `/hall-of-fame` · `/about` (contact form → `app/about/actions.ts`, Resend, honeypot field) · `/auth` (visual only).
+- `/` home landing · `/games` library (category filter) · `/games/[id]` detail + leaderboard · `/games/[id]/play` player · `/hall-of-fame` · `/about` (contact form → `app/about/actions.ts`, Resend, honeypot field) · `/auth` (visual only) · `not-found.tsx`.
 - `/games/[id]` pages use `generateStaticParams` from the catalog.
-  (see `references/implemented-games.md`) when you need to check which games are implemented and how to implement new ones.
 
 ### Data layer (`lib/`)
 
 - `lib/supabase/client.ts` (browser), `server.ts` (cookie-bound, per request), `public.ts` (session-less; **the one to use inside `'use cache'`** and for anonymous writes from Server Actions). All typed with `database.types.ts` (generated — don't edit by hand).
 - `lib/catalog.ts` (`getGames`, `getGame`) and `lib/scores.ts` (leaderboards) are `server-only`, cached with `'use cache'` and tags `games`, `scores`, `scores:<gameId>`.
 - `lib/games.ts` holds the shared types (`Game`, `ScoreRow`, `GameCategory`, `CATS`); `lib/home.ts`, `lib/about.ts`, `lib/contact.ts` hold page content/validation.
+- `lib/skins.ts` (SPEC 10) — shared skin contract (`SkinId`: `classic` | `neon` | `retro`, `DEFAULT_SKIN`, localStorage persistence used by `GamePlayer` + `components/SkinPicker.tsx`). Each game's palettes live in `lib/<game>/skins.ts`.
+- `lib/input.ts` (SPEC 11) — shared input contract (`GameAction`, `GameInput`): keyboard and `components/TouchPad.tsx` both drive engines through it.
 
 ### Database (`supabase/migrations/`)
 
@@ -103,10 +121,10 @@ Supabase clients read env vars inside the function, never at module level, so `n
 
 ### Real games (pattern from SPEC 05, used by every game)
 
-1. **Engine** in `lib/<game>/` (`constants.ts`, `entities.ts`, `engine.ts`, …): framework-free canvas engine exposing `create<Game>Game(canvas, callbacks)` → `{ reset(), destroy(), … }`. Logical 800×600 canvas, backing store × `devicePixelRatio` (max 2). `destroy()` must cancel rAF and remove every listener (idempotent).
+1. **Engine** in `lib/<game>/` (`constants.ts`, `entities.ts`, `engine.ts`, `skins.ts`, …): framework-free canvas engine exposing `create<Game>Game(canvas, callbacks)` → `{ reset(), destroy(), … }`. Logical 800×600 canvas, backing store × `devicePixelRatio` (max 2). `destroy()` must cancel rAF and remove every listener (idempotent).
 2. **React bridge** `components/games/<Game>Game.tsx` implementing `PlayableGameProps` (`components/games/types.ts`: `paused`, `runId`, `onStats`, `onStart`, `onGameOver`, `onPauseToggle`). Keeps callbacks in a ref so the engine never holds stale closures; safe under Strict Mode double mount.
-3. **Registry** `components/games/registry.ts` (`PLAYABLE_GAMES`, keyed by catalog id; `dynamic(..., { ssr: false })`, `controls`, `startKey`, `initialStats`).
-4. **`components/GamePlayer.tsx`** frames everything: HUD (score/lives/level, `—` when absent), start screen, pause (`P`/`Escape`), game-over modal with initials and save. Ids not in the registry fall back to a simulated match.
+3. **Registry** `components/games/registry.ts` (`PLAYABLE_GAMES`, keyed by catalog id; `dynamic(..., { ssr: false })`, `controls`, `startKey`, `initialStats`, touch-pad buttons, `skins`).
+4. **`components/GamePlayer.tsx`** frames everything: HUD (score/lives/level, `—` when absent), start screen, skin picker, touch pad, pause (`P`/`Escape`), game-over modal with initials and save. Ids not in the registry fall back to a simulated match.
 5. **Migration** setting `accepts_scores = true` for the game id.
 
-The original game sources being ported live in `references/started-games/` and assets in `references/source-assets/`; game assets used at runtime go in `public/games/<id>/`. Games must be original in look (Vault neon palette), not copies of commercial games' art or characters.
+The original game sources being ported live in `references/started-games/` and assets in `references/source-assets/`; game assets used at runtime go in `public/games/<id>/` (no game uses one yet). Games must be original in look (Vault neon palette), not copies of commercial games' art or characters.
