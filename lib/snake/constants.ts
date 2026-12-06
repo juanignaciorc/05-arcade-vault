@@ -1,5 +1,4 @@
-// SNAKE constants: original game designed in SPEC 09. Colors are literal copies of
-// app/globals.css tokens (the canvas does not read CSS variables).
+// SNAKE constants: original game designed in SPEC 09.
 
 /** Fixed logical canvas size (4:3, like .crt-screen). */
 export const W = 800;
@@ -36,12 +35,4 @@ export const MAX_DT_MS = 50;
 /** Highest score the database accepts. */
 export const MAX_SCORE = 9_999_999;
 
-export const COLORS = {
-  background: "#000",
-  grid: "#4a4f70", // --ink-faint
-  snake: "#00ff88", // --green
-  head: "#e6e9ff", // --ink
-  crash: "#ff006e", // --magenta
-  core: "#ff006e", // --magenta
-  bonus: "#f5ff00", // --yellow
-} as const;
+// Colors, grid/tail alphas and glow live in ./skins.ts (SPEC 17).
