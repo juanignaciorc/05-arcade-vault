@@ -16,7 +16,6 @@ import {
   BASE_VX,
   BASE_VY,
   BLOCK_POINTS,
-  COLORS,
   EXPLOSION_MS,
   H,
   MAX_DT,
@@ -37,6 +36,8 @@ import {
 } from "./entities";
 import { levelPattern, levelSpeed } from "./levels";
 import type { GameAction, GameInput } from "@/lib/input";
+import { isSkinId, type SkinId } from "../skins";
+import { DEFAULT_SKIN, SKINS, type BlockBusterSkin } from "./skins";
 
 export type BlockBusterPhase = "ready" | "playing" | "gameover";
 
@@ -51,12 +52,14 @@ export interface BlockBusterCallbacks {
   onStart(): void; // ready → playing (Space)
   onGameOver(finalScore: number): void; // out of lives, once
   onPauseToggle(): void; // P / Escape
+  skin?: SkinId; // initial palette; DEFAULT_SKIN when absent
 }
 
 export interface BlockBusterGame extends GameInput {
   setPaused(paused: boolean): void; // freezes update() and input; the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   destroy(): void; // cancels rAF and removes every listener; idempotent
+  setSkin(id: SkinId): void; // swaps the palette without touching the match; invalid ids are ignored
 }
 
 /** Gameplay keys whose default browser action (scrolling) is prevented. */
@@ -69,10 +72,10 @@ const KEY_ACTIONS: Record<string, GameAction> = {
   Space: "launch",
 };
 
-/** Glow radii (logical px): low, and only on blocks, paddle and ball. */
-const BLOCK_GLOW = 8;
-const PADDLE_GLOW = 14;
-const BALL_GLOW = 12;
+/** Glow (logical px) only on blocks, paddle and ball: blocks use the skin's glow, paddle and
+ *  ball scale it (classic: 8 / 14 / 12). */
+const PADDLE_GLOW_SCALE = 1.75;
+const BALL_GLOW_SCALE = 1.5;
 /** How far explosion fragments travel over EXPLOSION_MS (logical px). */
 const EXPLOSION_SPREAD = { x: 18, y: 10 } as const;
 const FRAGMENT_DIRS = [
@@ -108,6 +111,8 @@ export function createBlockBusterGame(
   let lives = START_LIVES;
   let level = 1;
   let phase: BlockBusterPhase = "ready";
+  let skin: BlockBusterSkin =
+    SKINS[isSkinId(callbacks.skin) ? callbacks.skin : DEFAULT_SKIN];
   let gameOverSent = false;
 
   let paused = false;
@@ -322,7 +327,7 @@ export function createBlockBusterGame(
     ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
-    ctx.fillStyle = COLORS.background;
+    ctx.fillStyle = skin.background;
     ctx.fillRect(0, 0, W, H);
 
     drawBlocks();
@@ -333,10 +338,10 @@ export function createBlockBusterGame(
 
   /** Blocks: 2 px gap, soft glow, top highlight and darker bottom edge. */
   function drawBlocks() {
-    ctx.shadowBlur = BLOCK_GLOW;
+    ctx.shadowBlur = skin.glow ?? 0;
     for (const block of blocks) {
       if (!block.alive) continue;
-      const color = COLORS.blocks[block.color];
+      const color = skin.blocks[block.color];
       const x = block.x + 1;
       const y = block.y + 1;
       const w = block.w - 2;
@@ -352,9 +357,9 @@ export function createBlockBusterGame(
       const y = block.y + 1;
       const w = block.w - 2;
       const h = block.h - 2;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.fillStyle = skin.blockHighlight;
       ctx.fillRect(x + 2, y + 2, w - 4, 3);
-      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.fillStyle = skin.blockShade;
       ctx.fillRect(x, y + h - 4, w, 4);
     }
   }
@@ -369,7 +374,7 @@ export function createBlockBusterGame(
       const cx = exp.x + exp.w / 2;
       const cy = exp.y + exp.h / 2;
       ctx.globalAlpha = 1 - t;
-      ctx.fillStyle = COLORS.blocks[exp.color];
+      ctx.fillStyle = skin.blocks[exp.color];
       for (const [dx, dy] of FRAGMENT_DIRS) {
         const fx = cx + dx * (fw / 2 + t * EXPLOSION_SPREAD.x);
         const fy = cy + dy * (fh / 2 + t * EXPLOSION_SPREAD.y);
@@ -385,21 +390,21 @@ export function createBlockBusterGame(
   }
 
   function drawPaddle() {
-    ctx.shadowBlur = PADDLE_GLOW;
-    ctx.shadowColor = COLORS.paddle;
-    ctx.fillStyle = COLORS.paddle;
+    ctx.shadowBlur = (skin.glow ?? 0) * PADDLE_GLOW_SCALE;
+    ctx.shadowColor = skin.paddle;
+    ctx.fillStyle = skin.paddle;
     ctx.beginPath();
     ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, paddle.h / 2);
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.fillStyle = skin.paddleHighlight;
     ctx.fillRect(paddle.x + 8, paddle.y + 3, paddle.w - 16, 2);
   }
 
   function drawBall() {
-    ctx.shadowBlur = BALL_GLOW;
-    ctx.shadowColor = COLORS.ballGlow;
-    ctx.fillStyle = COLORS.ball;
+    ctx.shadowBlur = (skin.glow ?? 0) * BALL_GLOW_SCALE;
+    ctx.shadowColor = skin.ballGlow;
+    ctx.fillStyle = skin.ball;
     ctx.beginPath();
     ctx.arc(
       ball.x + ball.w / 2,
@@ -463,6 +468,11 @@ export function createBlockBusterGame(
       lastStats = null;
       emitStats();
       lastTime = null;
+      needsDraw = true;
+    },
+    setSkin(id: SkinId) {
+      if (destroyed || !isSkinId(id)) return;
+      skin = SKINS[id];
       needsDraw = true;
     },
     destroy() {
