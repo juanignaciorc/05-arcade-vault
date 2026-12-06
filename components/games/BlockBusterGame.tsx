@@ -25,12 +25,14 @@ export default function BlockBusterGame({
   onStart,
   onGameOver,
   onPauseToggle,
+  skin,
   inputRef,
 }: PlayableGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<Engine | null>(null);
   const pausedRef = useRef(paused);
   const runIdRef = useRef(runId);
+  const skinRef = useRef(skin);
 
   // Latest callbacks, so the engine never holds stale closures.
   const callbacksRef = useRef({ onStats, onStart, onGameOver, onPauseToggle });
@@ -54,6 +56,7 @@ export default function BlockBusterGame({
       onStart: () => callbacksRef.current.onStart(),
       onGameOver: (score) => callbacksRef.current.onGameOver(score),
       onPauseToggle: () => callbacksRef.current.onPauseToggle(),
+      skin: skinRef.current,
     });
     engine.setPaused(pausedRef.current);
     engineRef.current = engine;
@@ -71,6 +74,11 @@ export default function BlockBusterGame({
     pausedRef.current = paused;
     engineRef.current?.setPaused(paused);
   }, [paused]);
+
+  useEffect(() => {
+    skinRef.current = skin;
+    if (skin) engineRef.current?.setSkin(skin);
+  }, [skin]);
 
   useEffect(() => {
     if (runIdRef.current === runId) return;
