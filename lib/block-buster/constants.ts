@@ -1,5 +1,5 @@
 // BLOCK BUSTER constants. Game rules are copied value by value from
-// references/started-games/04-arkanoid/game.js; colors are the Vault's (SPEC 08).
+// references/started-games/04-arkanoid/game.js; colors live in ./skins.ts (SPEC 17).
 
 /** Fixed logical canvas size (4:3, like .crt-screen) — same as the original. */
 export const W = 800;
@@ -45,22 +45,6 @@ export const PHYSICS_STEP = 1 / 240;
 /** Highest score the database accepts. */
 export const MAX_SCORE = 9_999_999;
 
-/** Literal copies of app/globals.css tokens: the canvas does not read CSS variables. */
-export const COLORS = {
-  background: "#000",
-  paddle: "#00f5ff", // --cyan
-  ball: "#e6e9ff", // --ink
-  ballGlow: "#00f5ff", // --cyan
-  /** Original color names (kept in levels.ts) → Vault tones. */
-  blocks: {
-    red: "#ff006e", // --magenta
-    yellow: "#f5ff00", // --yellow
-    cyan: "#00f5ff", // --cyan
-    magenta: "#aa00ff", // violet, from cover-tetro
-    hotpink: "#ffae00", // orange, from cover-bricks
-    green: "#00ff88", // --green
-    gray: "#8a8fb5", // --ink-dim
-  },
-} as const;
-
-export type BlockColor = keyof typeof COLORS.blocks;
+/** Original color names, kept in levels.ts; each skin maps them to a color (./skins.ts, SPEC 17). */
+export type BlockColor =
+  "red" | "yellow" | "cyan" | "magenta" | "hotpink" | "green" | "gray";
