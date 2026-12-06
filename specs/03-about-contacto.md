@@ -1,6 +1,6 @@
 # SPEC 03 — Acerca de y formulario de contacto con Resend
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-11-29
 > **Objective:** Portar `references/templates/home-about/home-about/about.jsx` a `/about` y hacer que su formulario de contacto envíe un correo real al equipo mediante Resend.
@@ -90,11 +90,11 @@ export async function sendContactMessage(
 
 Variables de entorno, todas obligatorias para enviar y leídas solo en el servidor:
 
-| Variable | Valor en `.env.example` | Uso |
-| --- | --- | --- |
-| `RESEND_API_KEY` | vacío | Clave de la API de Resend |
-| `CONTACT_FROM_EMAIL` | `"Arcade Vault <onboarding@resend.dev>"` | Remitente sandbox |
-| `CONTACT_TO_EMAIL` | vacío | Correo de la cuenta de Resend mientras se use el sandbox |
+| Variable             | Valor en `.env.example`                  | Uso                                                      |
+| -------------------- | ---------------------------------------- | -------------------------------------------------------- |
+| `RESEND_API_KEY`     | vacío                                    | Clave de la API de Resend                                |
+| `CONTACT_FROM_EMAIL` | `"Arcade Vault <onboarding@resend.dev>"` | Remitente sandbox                                        |
+| `CONTACT_TO_EMAIL`   | vacío                                    | Correo de la cuenta de Resend mientras se use el sandbox |
 
 Convenciones:
 
@@ -226,17 +226,17 @@ Seguridad y estado:
 
 ## Risks
 
-| Risk | Mitigation |
-| --- | --- |
-| SPEC 02 no está en la rama base | El paso 1 comprueba sus archivos y detiene la implementación si faltan. |
-| El sandbox rechaza el envío porque `CONTACT_TO_EMAIL` no es el correo de la cuenta de Resend | Usar ese correo en desarrollo. Antes de enviar a otro destinatario, verificar un dominio y actualizar `CONTACT_FROM_EMAIL`. |
-| Un bot evita el honeypot y agota la cuota de Resend | Riesgo aceptado por ahora. Agregar rate limiting en otra spec antes de abrir el sitio al público. |
-| Un autocompletado rellena el honeypot y se descarta un mensaje legítimo | `autoComplete="off"`, `tabIndex={-1}` y `aria-hidden` reducen el riesgo, pero no lo eliminan. Si ocurre, cambiar el nombre del campo. |
-| La conexión se corta después de que Resend acepta el correo, y un reintento lo duplica | Riesgo aceptado. Las claves de idempotencia quedan fuera de esta spec. |
+| Risk                                                                                                                             | Mitigation                                                                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SPEC 02 no está en la rama base                                                                                                  | El paso 1 comprueba sus archivos y detiene la implementación si faltan.                                                                                       |
+| El sandbox rechaza el envío porque `CONTACT_TO_EMAIL` no es el correo de la cuenta de Resend                                     | Usar ese correo en desarrollo. Antes de enviar a otro destinatario, verificar un dominio y actualizar `CONTACT_FROM_EMAIL`.                                   |
+| Un bot evita el honeypot y agota la cuota de Resend                                                                              | Riesgo aceptado por ahora. Agregar rate limiting en otra spec antes de abrir el sitio al público.                                                             |
+| Un autocompletado rellena el honeypot y se descarta un mensaje legítimo                                                          | `autoComplete="off"`, `tabIndex={-1}` y `aria-hidden` reducen el riesgo, pero no lo eliminan. Si ocurre, cambiar el nombre del campo.                         |
+| La conexión se corta después de que Resend acepta el correo, y un reintento lo duplica                                           | Riesgo aceptado. Las claves de idempotencia quedan fuera de esta spec.                                                                                        |
 | Durante un envío, los links del sitio no cambian de página hasta que llega la respuesta. Con una API lenta, parecen no responder | Riesgo aceptado. Con respuestas rápidas casi no se nota. Si se vuelve un problema, aislar la causa y evaluar una alternativa a `useActionState` en otra spec. |
-| React reinicia el formulario al terminar la acción y se pierden los datos tras un error | Usar campos controlados y comprobar los valores en las pruebas de error. |
-| Resend acepta el correo, pero no llega a la bandeja de entrada | El éxito solo confirma que Resend aceptó la solicitud. Revisar el estado en su panel. |
-| Los datos de contacto quedan en Resend | La aplicación no los guarda ni los registra. Antes de abrir el sitio al público, revisar la retención de Resend y los avisos de privacidad necesarios. |
+| React reinicia el formulario al terminar la acción y se pierden los datos tras un error                                          | Usar campos controlados y comprobar los valores en las pruebas de error.                                                                                      |
+| Resend acepta el correo, pero no llega a la bandeja de entrada                                                                   | El éxito solo confirma que Resend aceptó la solicitud. Revisar el estado en su panel.                                                                         |
+| Los datos de contacto quedan en Resend                                                                                           | La aplicación no los guarda ni los registra. Antes de abrir el sitio al público, revisar la retención de Resend y los avisos de privacidad necesarios.        |
 
 ## What is **not** in this spec
 
