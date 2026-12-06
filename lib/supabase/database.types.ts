@@ -79,6 +79,25 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          alias: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias: string
+          created_at?: string
+          id: string
+        }
+        Update: {
+          alias?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       scores: {
         Row: {
           created_at: string
@@ -86,6 +105,7 @@ export type Database = {
           id: number
           initials: string
           score: number
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -94,6 +114,7 @@ export type Database = {
           id?: never
           initials: string
           score: number
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -101,6 +122,7 @@ export type Database = {
           id?: never
           initials?: string
           score?: number
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -159,7 +181,7 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      is_alias_available: { Args: { p_alias: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

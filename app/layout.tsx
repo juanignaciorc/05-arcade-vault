@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Footer from "@/components/Footer";
-import Nav, { NavView } from "@/components/Nav";
+import Nav from "@/components/Nav";
+import { NavView } from "@/components/NavView";
 import "./globals.css";
 
 // Fonts are loaded exactly like the reference template (same Google Fonts CSS
@@ -21,7 +22,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
         <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
       </head>
       <body>
@@ -29,10 +34,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="av-bg" aria-hidden="true" />
         <div className="av-noise" aria-hidden="true" />
         <div id="root">
-          {/* usePathname suspends on routes with params unknown at build time
-              (cacheComponents), so the Nav needs a Suspense boundary. The
-              fallback is the same Nav without an active link. */}
-          <Suspense fallback={<NavView pathname={null} />}>
+          {/* The Nav reads the session cookies and usePathname suspends on
+              routes with params unknown at build time (cacheComponents), so it
+              needs a Suspense boundary. The fallback is the same Nav without an
+              active link and without a session. */}
+          <Suspense fallback={<NavView pathname={null} alias={null} />}>
             <Nav />
           </Suspense>
           <main className="av-main">{children}</main>

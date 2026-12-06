@@ -324,6 +324,60 @@ a {
   display: none;
 }
 
+/* ===== session in the nav (SPEC 18) ===== */
+.av-nav .nav-session {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: 16px;
+  /* Never squeezed by the links: the alias is at most 16 chars. */
+  flex: none;
+}
+.nav-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--pixel);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(0, 245, 255, 0.55);
+}
+/* "Player connected" LED, like the start lamp of a cabinet. */
+.nav-player-led {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow:
+    0 0 6px var(--cyan),
+    0 0 12px rgba(0, 245, 255, 0.6);
+}
+.nav-player-alias {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-signout {
+  display: contents;
+}
+.av-mobile-panel .nav-session-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 12px;
+  border-bottom: 1px dashed var(--line-2);
+}
+.av-mobile-panel .nav-session-mobile .nav-player {
+  font-size: 11px;
+}
+.av-mobile-panel .nav-session-mobile .btn {
+  width: 100%;
+}
+
 /* With four links, the desktop nav needs about 919px. */
 @media (max-width: 960px) {
   .av-nav {
@@ -336,7 +390,8 @@ a {
     display: none;
   }
   /* The mobile panel already has the session link; hiding this keeps ≡ on screen at 375px. */
-  .av-nav .auth-btn {
+  .av-nav .auth-btn,
+  .av-nav .nav-session {
     display: none;
   }
   .av-nav .hamburger {
@@ -1498,6 +1553,78 @@ a {
 .field input:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 12px rgba(0, 245, 255, 0.35);
+}
+/* SPEC 18: field flagged by the last auth error. */
+.field input[aria-invalid="true"] {
+  border-color: var(--magenta);
+}
+.field input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 12px rgba(255, 0, 110, 0.35);
+}
+.auth-error {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  font-family: var(--pixel);
+  font-size: 8px;
+  line-height: 1.7;
+  letter-spacing: 0.1em;
+  color: var(--magenta);
+  border: 1px solid rgba(255, 0, 110, 0.45);
+  background: rgba(255, 0, 110, 0.06);
+}
+/* "Check your email" view: the card keeps its frame, the notice replaces the form. */
+.auth-sent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+.auth-notice {
+  margin: 0;
+  padding: 16px 14px;
+  font-family: var(--pixel);
+  font-size: 9px;
+  line-height: 1.9;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: var(--cyan);
+  border: 1px solid rgba(0, 245, 255, 0.45);
+  background: rgba(0, 245, 255, 0.06);
+}
+/* "¿Olvidaste tu contraseña?": a text link, quieter than the main button. */
+.auth-link {
+  display: block;
+  margin: -4px 0 8px auto;
+  padding: 6px 0;
+  font-family: var(--pixel);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.auth-link:hover,
+.auth-link:focus-visible {
+  color: var(--cyan);
+}
+.auth-forgot-intro,
+.auth-reset-for {
+  margin: 18px 0 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}
+.auth-reset-for {
+  font-family: var(--pixel);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.auth-card .btn:disabled,
+.auth-tabs button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .auth-divider {
   display: flex;
