@@ -1,5 +1,5 @@
 // TETRIS constants. Game rules are copied value by value from
-// references/started-games/03-tetris/game.js; layout and colors are the Vault's (SPEC 07).
+// references/started-games/03-tetris/game.js; layout is the Vault's (SPEC 07).
 
 /** Fixed logical canvas size (4:3, like .crt-screen). */
 export const W = 800;
@@ -64,21 +64,4 @@ export const PIECES: readonly (readonly (readonly number[])[] | null)[] = [
   ], // L
 ];
 
-/** Literal colors copied from app/globals.css and cover-tetro (the canvas does not read CSS vars). */
-export const COLORS = {
-  pieces: [
-    null,
-    "#00f5ff", // I cyan
-    "#f5ff00", // O yellow
-    "#aa00ff", // T violet
-    "#00ff88", // S green
-    "#ff006e", // Z magenta
-    "#3d6bff", // J blue
-    "#ff7700", // L orange
-  ],
-  grid: "rgba(0, 245, 255, 0.08)",
-  border: "rgba(0, 245, 255, 0.18)", // --line
-  label: "#8a8fb5", // --ink-dim
-  value: "#e6e9ff", // --ink
-  background: "#000",
-} as const;
+// Colors, highlight, ghost alpha and glow live in ./skins.ts (SPEC 17).

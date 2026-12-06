@@ -14,7 +14,6 @@ import {
   BOARD_X,
   BOARD_Y,
   CELL,
-  COLORS,
   COLS,
   H,
   KICKS,
@@ -36,6 +35,8 @@ import {
   rotateCW,
 } from "./board";
 import type { GameAction, GameInput } from "@/lib/input";
+import { isSkinId, type SkinId } from "../skins";
+import { DEFAULT_SKIN, SKINS, type TetrisSkin } from "./skins";
 
 export type TetrisPhase = "ready" | "playing" | "gameover";
 
@@ -49,12 +50,14 @@ export interface TetrisCallbacks {
   onStart(): void; // ready → playing (Space)
   onGameOver(finalScore: number): void; // once
   onPauseToggle(): void; // P / Escape
+  skin?: SkinId; // initial palette; DEFAULT_SKIN when absent
 }
 
 export interface TetrisGame extends GameInput {
   setPaused(paused: boolean): void; // freezes falling and input; the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   destroy(): void; // cancels rAF and removes every listener; idempotent
+  setSkin(id: SkinId): void; // swaps the palette without touching the match; invalid ids are ignored
 }
 
 /** Keys whose default browser action (scrolling) is prevented while playing. */
@@ -82,8 +85,6 @@ const PANEL_CX = BOARD_RIGHT + (W - BOARD_RIGHT) / 2; // 670
 const PREVIEW_SIZE = 4 * CELL; // 4×4 cells
 const PREVIEW_X = PANEL_CX - PREVIEW_SIZE / 2;
 const PREVIEW_Y = 76;
-const GLOW = 8;
-const HIGHLIGHT = "rgba(255, 255, 255, 0.12)";
 
 function isEditable(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
@@ -115,6 +116,9 @@ export function createTetrisGame(
   let dropInterval = dropIntervalFor(1);
   let dropAccum = 0;
   let phase: TetrisPhase = "ready";
+
+  let skin: TetrisSkin =
+    SKINS[isSkinId(callbacks.skin) ? callbacks.skin : DEFAULT_SKIN];
 
   let paused = false;
   let destroyed = false;
@@ -286,18 +290,18 @@ export function createTetrisGame(
     type: number,
     ghost = false,
   ) {
-    const color = COLORS.pieces[type];
+    const color = skin.pieces[type];
     if (!color) return;
-    ctx.globalAlpha = ghost ? 0.2 : 1;
+    ctx.globalAlpha = ghost ? skin.ghostAlpha : 1;
     ctx.fillStyle = color;
     if (!ghost) {
       ctx.shadowColor = color;
-      ctx.shadowBlur = GLOW;
+      ctx.shadowBlur = skin.glow ?? 0;
     }
     ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
     ctx.shadowBlur = 0;
     // Top highlight, as in the original.
-    ctx.fillStyle = HIGHLIGHT;
+    ctx.fillStyle = skin.highlight;
     ctx.fillRect(px + 1, py + 1, size - 2, 4);
     ctx.globalAlpha = 1;
   }
@@ -314,7 +318,7 @@ export function createTetrisGame(
   }
 
   function drawGrid() {
-    ctx.strokeStyle = COLORS.grid;
+    ctx.strokeStyle = skin.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let c = 1; c < COLS; c++) {
@@ -327,7 +331,7 @@ export function createTetrisGame(
     }
     ctx.stroke();
 
-    ctx.strokeStyle = COLORS.border;
+    ctx.strokeStyle = skin.border;
     ctx.lineWidth = 2;
     ctx.strokeRect(BOARD_X - 1, BOARD_Y - 1, COLS * CELL + 2, ROWS * CELL + 2);
   }
@@ -336,11 +340,11 @@ export function createTetrisGame(
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
 
-    ctx.fillStyle = COLORS.label;
+    ctx.fillStyle = skin.label;
     ctx.font = "14px monospace";
     ctx.fillText("SIGUIENTE", PANEL_CX, PREVIEW_Y - 16);
 
-    ctx.strokeStyle = COLORS.border;
+    ctx.strokeStyle = skin.border;
     ctx.lineWidth = 1;
     ctx.strokeRect(
       PREVIEW_X - 0.5,
@@ -364,10 +368,10 @@ export function createTetrisGame(
           );
 
     const linesY = PREVIEW_Y + PREVIEW_SIZE + 56;
-    ctx.fillStyle = COLORS.label;
+    ctx.fillStyle = skin.label;
     ctx.font = "14px monospace";
     ctx.fillText("LÍNEAS", PANEL_CX, linesY);
-    ctx.fillStyle = COLORS.value;
+    ctx.fillStyle = skin.value;
     ctx.font = "28px monospace";
     ctx.fillText(String(lines), PANEL_CX, linesY + 38);
   }
@@ -377,7 +381,7 @@ export function createTetrisGame(
     ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
-    ctx.fillStyle = COLORS.background;
+    ctx.fillStyle = skin.background;
     ctx.fillRect(0, 0, W, H);
 
     drawGrid();
@@ -436,6 +440,11 @@ export function createTetrisGame(
       lastStats = null;
       emitStats();
       lastTime = null;
+      needsDraw = true;
+    },
+    setSkin(id: SkinId) {
+      if (destroyed || !isSkinId(id)) return;
+      skin = SKINS[id];
       needsDraw = true;
     },
     destroy() {

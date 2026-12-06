@@ -23,7 +23,8 @@ export interface Bonus {
 
 export interface Flash {
   cell: Cell;
-  color: string;
+  /** What was eaten; the color comes from the active skin when drawing. */
+  kind: "core" | "bonus";
   /** ms since the core was eaten */
   elapsed: number;
 }

@@ -6,11 +6,14 @@
 
 import dynamic from "next/dynamic";
 import { SKINS as ASTEROIDS_SKINS } from "@/lib/asteroids/skins";
+import { SKINS as BLOCK_BUSTER_SKINS } from "@/lib/block-buster/skins";
 import { SKINS as DUELO_PIXEL_SKINS } from "@/lib/duelo-pixel/skins";
 import { SKINS as GLOTON_SKINS } from "@/lib/gloton/skins";
 import { SKINS as INVASORES_SKINS } from "@/lib/invasores/skins";
 import { SKINS as RANARIA_SKINS } from "@/lib/ranaria/skins";
 import { SKIN_IDS } from "@/lib/skins";
+import { SKINS as SNAKE_SKINS } from "@/lib/snake/skins";
+import { SKINS as TETRIS_SKINS } from "@/lib/tetris/skins";
 import type { PlayableGameEntry, TouchButton } from "./types";
 
 // On-screen controls (SPEC 11). Shared buttons first, then each game's layout.
@@ -66,6 +69,14 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
         { action: "drop", label: "CAÍDA", ariaLabel: "Caída rápida" },
       ],
     },
+    skins: SKIN_IDS.map((id) => {
+      const skin = TETRIS_SKINS[id];
+      return {
+        id,
+        name: skin.name,
+        swatch: [skin.background, skin.pieces[1], skin.pieces[5]],
+      };
+    }),
   },
   "block-buster": {
     component: dynamic(() => import("./BlockBusterGame"), { ssr: false }),
@@ -81,6 +92,14 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
         { action: "launch", label: "LANZAR", ariaLabel: "Lanzar la bola" },
       ],
     },
+    skins: SKIN_IDS.map((id) => {
+      const skin = BLOCK_BUSTER_SKINS[id];
+      return {
+        id,
+        name: skin.name,
+        swatch: [skin.background, skin.paddle, skin.blocks.red],
+      };
+    }),
   },
   snake: {
     component: dynamic(() => import("./SnakeGame"), { ssr: false }),
@@ -97,6 +116,14 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGameEntry>> = {
       ],
       right: [],
     },
+    skins: SKIN_IDS.map((id) => {
+      const skin = SNAKE_SKINS[id];
+      return {
+        id,
+        name: skin.name,
+        swatch: [skin.background, skin.snake, skin.core],
+      };
+    }),
   },
   ranaria: {
     component: dynamic(() => import("./RanariaGame"), { ssr: false }),

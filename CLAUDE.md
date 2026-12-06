@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault — a platform for playing games online and competing for the highest score. Next.js App Router + TypeScript + Tailwind v4, with Supabase as the database (game catalog + anonymous scores) and Resend for the contact form.
 
-Implemented so far (see `specs/01`–`16`; SPEC 13 — installable PWA — is still `Draft`):
+Implemented so far (see `specs/01`–`16`; SPEC 13 — installable PWA — is still `Draft`; SPEC 17 — skins for TETRIS, BLOCK BUSTER and SNAKE — is `Approved` and implemented on its branch, pending review):
 
 - Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth (auth is **visual only** — no session is created).
 - Game catalog and leaderboard read from Supabase.
@@ -23,7 +23,7 @@ Implemented so far (see `specs/01`–`16`; SPEC 13 — installable PWA — is st
   | `duelo-pixel`  | DUELO PIXEL  | paddle duel against a ladder of CPU rivals      | `lib/duelo-pixel/`  | 15   |
   | `gloton`       | GLOTÓN       | maze chase with power cores in an original maze | `lib/gloton/`       | 16   |
 
-- Per-game skins (SPEC 10) and on-screen touch controls (SPEC 11).
+- Per-game skins (SPEC 10; TETRIS, BLOCK BUSTER and SNAKE in SPEC 17 — every playable game has `classic`/`neon`/`retro`) and on-screen touch controls (SPEC 11).
 
 No simulated games remain in the catalog; `GamePlayer` still falls back to a demo match for ids without an engine.
 
