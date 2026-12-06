@@ -12,7 +12,6 @@ import {
   BONUS_MS,
   BONUS_POINTS,
   CELL,
-  COLORS,
   COLS,
   CORE_POINTS,
   CORES_PER_LEVEL,
@@ -38,6 +37,8 @@ import {
   type Flash,
 } from "./entities";
 import type { GameAction, GameInput } from "@/lib/input";
+import { isSkinId, type SkinId } from "../skins";
+import { DEFAULT_SKIN, SKINS, type SnakeSkin } from "./skins";
 
 export type SnakePhase = "ready" | "playing" | "gameover";
 
@@ -51,12 +52,14 @@ export interface SnakeCallbacks {
   onStart(): void; // ready → playing (Space)
   onGameOver(finalScore: number): void; // once
   onPauseToggle(): void; // P / Escape
+  skin?: SkinId; // initial palette; DEFAULT_SKIN when absent
 }
 
 export interface SnakeGame extends GameInput {
   setPaused(paused: boolean): void; // freezes ticks, bonus and animations; the last frame stays on screen
   reset(): void; // new match in the "ready" phase
   destroy(): void; // cancels rAF and removes every listener; idempotent
+  setSkin(id: SkinId): void; // swaps the palette without touching the match; invalid ids are ignored
 }
 
 /** Keyboard → action (SPEC 11). Touch buttons call press/release with the same actions. */
@@ -96,15 +99,10 @@ const DIR_VECTORS: Record<Dir, readonly [number, number]> = {
   right: [1, 0],
 };
 
-// Drawing (logical px). Glow only on the head, the core and the bonus.
-const GRID_ALPHA = 0.35;
+// Drawing (logical px). Glow only on the head (skin glow), the core and the bonus (scaled).
 const GRID_DOT = 2;
 const SEGMENT_GAP = 2;
 const SEGMENT_RADIUS = 5;
-/** Body brightness at the tail (the head side is 1). */
-const TAIL_ALPHA = 0.45;
-const HEAD_GLOW = 14;
-const ITEM_GLOW = 12;
 const EYE_RADIUS = 2.5;
 const EYE_FORWARD = 4;
 const EYE_SPREAD = 5;
@@ -138,6 +136,8 @@ export function createSnakeGame(
   let dir: Dir = "right";
   let turns: Dir[] = [];
   let pendingGrowth = 0;
+  let skin: SnakeSkin =
+    SKINS[isSkinId(callbacks.skin) ? callbacks.skin : DEFAULT_SKIN];
   let core: Cell = { x: 0, y: 0 };
   let bonus: Bonus | null = null;
   let flashes: Flash[] = [];
@@ -300,7 +300,7 @@ export function createSnakeGame(
       eaten++;
       addScore(CORE_POINTS * level);
       level = 1 + Math.floor(eaten / CORES_PER_LEVEL);
-      flashes.push({ cell: head, color: COLORS.core, elapsed: 0 });
+      flashes.push({ cell: head, kind: "core", elapsed: 0 });
       if (!placeCore()) {
         phase = "gameover"; // grid full
         return;
@@ -309,7 +309,7 @@ export function createSnakeGame(
     } else if (bonus && sameCell(head, bonus.cell)) {
       pendingGrowth++;
       addScore(BONUS_POINTS * level);
-      flashes.push({ cell: head, color: COLORS.bonus, elapsed: 0 });
+      flashes.push({ cell: head, kind: "bonus", elapsed: 0 });
       bonus = null;
     }
   }
@@ -346,7 +346,7 @@ export function createSnakeGame(
     ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
-    ctx.fillStyle = COLORS.background;
+    ctx.fillStyle = skin.background;
     ctx.fillRect(0, 0, W, H);
 
     drawGrid();
@@ -356,10 +356,10 @@ export function createSnakeGame(
     drawFlashes();
   }
 
-  /** Dot reticle on every grid intersection, --ink-faint at 35 %. */
+  /** Dot reticle on every grid intersection, at the skin's grid alpha. */
   function drawGrid() {
-    ctx.globalAlpha = GRID_ALPHA;
-    ctx.fillStyle = COLORS.grid;
+    ctx.globalAlpha = skin.gridAlpha;
+    ctx.fillStyle = skin.grid;
     ctx.beginPath();
     for (let gx = 0; gx <= COLS; gx++) {
       for (let gy = 0; gy <= ROWS; gy++) {
@@ -375,38 +375,43 @@ export function createSnakeGame(
     ctx.globalAlpha = 1;
   }
 
+  /** Core and bonus glow: 6/7 of the head's (classic 14 → 12). */
+  function itemGlow() {
+    return ((skin.glow ?? 0) * 6) / 7;
+  }
+
   function cellCenter(cell: Cell) {
     return { cx: cell.x * CELL + CELL / 2, cy: cell.y * CELL + CELL / 2 };
   }
 
-  /** Magenta core: glowing circle pulsing between 0.85 and 1.0 scale (1 s period). */
+  /** Core: glowing circle pulsing between 0.85 and 1.0 scale (1 s period). */
   function drawCore() {
     const { cx, cy } = cellCenter(core);
     const pulse =
       0.925 + 0.075 * Math.sin((animTime / CORE_PULSE_MS) * Math.PI * 2);
-    ctx.shadowBlur = ITEM_GLOW;
-    ctx.shadowColor = COLORS.core;
-    ctx.fillStyle = COLORS.core;
+    ctx.shadowBlur = itemGlow();
+    ctx.shadowColor = skin.core;
+    ctx.fillStyle = skin.core;
     ctx.beginPath();
     ctx.arc(cx, cy, CORE_RADIUS * pulse, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
   }
 
-  /** Yellow bonus: glowing circle plus a time-left ring that empties (the ring has no glow). */
+  /** Bonus: glowing circle plus a time-left ring that empties (the ring has no glow). */
   function drawBonus() {
     if (!bonus) return;
     const { cx, cy } = cellCenter(bonus.cell);
-    ctx.shadowBlur = ITEM_GLOW;
-    ctx.shadowColor = COLORS.bonus;
-    ctx.fillStyle = COLORS.bonus;
+    ctx.shadowBlur = itemGlow();
+    ctx.shadowColor = skin.bonus;
+    ctx.fillStyle = skin.bonus;
     ctx.beginPath();
     ctx.arc(cx, cy, BONUS_RADIUS, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
     const left = Math.max(0, bonus.remaining / BONUS_MS);
-    ctx.strokeStyle = COLORS.bonus;
+    ctx.strokeStyle = skin.bonus;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(
@@ -419,21 +424,21 @@ export function createSnakeGame(
     ctx.stroke();
   }
 
-  /** Snake: rounded squares with a 2 px gap, fading to 45 % toward the tail; glowing head with eyes. */
+  /** Snake: rounded squares with a 2 px gap, fading to tailAlpha toward the tail; glowing head with eyes. */
   function drawSnake() {
     const n = body.length;
-    ctx.fillStyle = COLORS.snake;
+    ctx.fillStyle = skin.snake;
     for (let i = n - 1; i >= 1; i--) {
-      ctx.globalAlpha = 1 - (1 - TAIL_ALPHA) * (i / (n - 1));
+      ctx.globalAlpha = 1 - (1 - skin.tailAlpha) * (i / (n - 1));
       segmentPath(body[i]);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
     const head = body[0];
-    ctx.shadowBlur = HEAD_GLOW;
-    ctx.shadowColor = crashed ? COLORS.crash : COLORS.snake;
-    ctx.fillStyle = crashed ? COLORS.crash : COLORS.head;
+    ctx.shadowBlur = skin.glow ?? 0;
+    ctx.shadowColor = crashed ? skin.crash : skin.headGlow;
+    ctx.fillStyle = crashed ? skin.crash : skin.head;
     segmentPath(head);
     ctx.fill();
     ctx.shadowBlur = 0;
@@ -458,7 +463,7 @@ export function createSnakeGame(
     // Perpendicular to the heading.
     const px = -fy;
     const py = fx;
-    ctx.fillStyle = COLORS.background;
+    ctx.fillStyle = skin.background;
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.arc(
@@ -479,7 +484,7 @@ export function createSnakeGame(
       const t = Math.min(1, f.elapsed / EAT_FLASH_MS);
       const { cx, cy } = cellCenter(f.cell);
       ctx.globalAlpha = 1 - t;
-      ctx.strokeStyle = f.color;
+      ctx.strokeStyle = skin[f.kind];
       ctx.beginPath();
       ctx.arc(cx, cy, CELL / 2 + t * FLASH_SPREAD, 0, Math.PI * 2);
       ctx.stroke();
@@ -537,6 +542,11 @@ export function createSnakeGame(
       lastStats = null;
       emitStats();
       lastTime = null;
+      needsDraw = true;
+    },
+    setSkin(id: SkinId) {
+      if (destroyed || !isSkinId(id)) return;
+      skin = SKINS[id];
       needsDraw = true;
     },
     destroy() {
