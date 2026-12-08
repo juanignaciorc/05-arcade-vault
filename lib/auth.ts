@@ -4,6 +4,20 @@
 
 export const ALIAS_RE = /^[a-z0-9_]{3,16}$/;
 export const PASSWORD_MIN = 8;
+/**
+ * Composition rule mirrored from the Supabase dashboard ("Lowercase, uppercase
+ * letters, digits and symbols"): one of each, using the same ASCII sets as
+ * Supabase Auth so the form never accepts what the server rejects.
+ */
+const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
+const PASSWORD_CLASSES = [
+  (c: string) => c >= "a" && c <= "z",
+  (c: string) => c >= "A" && c <= "Z",
+  (c: string) => c >= "0" && c <= "9",
+  (c: string) => PASSWORD_SYMBOLS.includes(c),
+] as const;
+export const PASSWORD_HINT =
+  "MÍNIMO 8, CON MAYÚSCULA, MINÚSCULA, NÚMERO Y SÍMBOLO";
 export const DEFAULT_NEXT = "/games";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -31,6 +45,7 @@ export const AUTH_ERRORS = {
   aliasTaken: "ESE ALIAS YA ESTÁ EN USO",
   email: "EMAIL INVÁLIDO",
   passwordShort: "LA CONTRASEÑA DEBE TENER AL MENOS 8 CARACTERES",
+  passwordWeak: "LA CONTRASEÑA NECESITA MAYÚSCULA, MINÚSCULA, NÚMERO Y SÍMBOLO",
   passwordMismatch: "LAS CONTRASEÑAS NO COINCIDEN",
   invalidCredentials: "EMAIL O CONTRASEÑA INCORRECTOS",
   emailNotConfirmed: "CONFIRMA TU EMAIL ANTES DE ENTRAR",
@@ -72,7 +87,7 @@ export function authErrorMessage(code: string | undefined): {
     case "email_not_confirmed":
       return { error: AUTH_ERRORS.emailNotConfirmed, field: "email" };
     case "weak_password":
-      return { error: AUTH_ERRORS.passwordShort, field: "password" };
+      return { error: AUTH_ERRORS.passwordWeak, field: "password" };
     case "email_address_invalid":
       return { error: AUTH_ERRORS.email, field: "email" };
     case "over_email_send_rate_limit":
@@ -115,7 +130,10 @@ export function validateEmail(email: string): AuthResult | null {
 }
 
 export function validatePassword(password: string): AuthResult | null {
-  return password.length >= PASSWORD_MIN
+  if (password.length < PASSWORD_MIN)
+    return { ok: false, error: AUTH_ERRORS.passwordShort, field: "password" };
+  const chars = [...password];
+  return PASSWORD_CLASSES.every((matches) => chars.some(matches))
     ? null
-    : { ok: false, error: AUTH_ERRORS.passwordShort, field: "password" };
+    : { ok: false, error: AUTH_ERRORS.passwordWeak, field: "password" };
 }

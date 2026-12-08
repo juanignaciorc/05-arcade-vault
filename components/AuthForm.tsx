@@ -8,7 +8,12 @@ import {
   signInWithOAuth,
   signUp,
 } from "@/app/auth/actions";
-import { errorFromParam, type AuthField, type AuthResult } from "@/lib/auth";
+import {
+  errorFromParam,
+  PASSWORD_HINT,
+  type AuthField,
+  type AuthResult,
+} from "@/lib/auth";
 
 /**
  * in / up: the two tabs. forgot: ask for the recovery link.
@@ -274,8 +279,12 @@ export default function AuthForm({ next, errorParam, mode }: AuthFormProps) {
                     autoComplete="new-password"
                     placeholder="••••••••"
                     aria-invalid={invalid(signUpState, "password")}
+                    aria-describedby="auth-pass-up-hint"
                     required
                   />
+                  <p id="auth-pass-up-hint" className="field-hint">
+                    {PASSWORD_HINT}
+                  </p>
                 </div>
 
                 <ErrorLine message={errorOf(signUpState)} />

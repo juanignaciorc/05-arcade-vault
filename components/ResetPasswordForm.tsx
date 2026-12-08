@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 import { updatePassword } from "@/app/auth/actions";
-import { DEFAULT_NEXT, type AuthResult } from "@/lib/auth";
+import { DEFAULT_NEXT, PASSWORD_HINT, type AuthResult } from "@/lib/auth";
 
 /** How long "CONTRASEÑA ACTUALIZADA" stays on screen before going to the library. */
 const REDIRECT_DELAY_MS = 1500;
@@ -54,8 +54,12 @@ export default function ResetPasswordForm({ alias }: { alias: string }) {
           autoComplete="new-password"
           placeholder="••••••••"
           aria-invalid={flagged}
+          aria-describedby="reset-pass-hint"
           required
         />
+        <p id="reset-pass-hint" className="field-hint">
+          {PASSWORD_HINT}
+        </p>
       </div>
       <div className="field">
         <label htmlFor="reset-confirm">Repetir contraseña</label>
