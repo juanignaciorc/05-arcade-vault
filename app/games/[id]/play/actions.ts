@@ -2,7 +2,6 @@
 
 import { updateTag } from "next/cache";
 import { getGame } from "@/lib/catalog";
-import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 export type SaveScoreResult = { ok: true } | { ok: false; error: string };
@@ -16,11 +15,13 @@ const ERRORS = {
   score: "PUNTUACIÓN INVÁLIDA",
   game: "ESTE JUEGO NO GUARDA PUNTUACIONES",
   failed: "NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO",
+  session: "INICIA SESIÓN PARA GUARDAR TU PUNTUACIÓN",
 } as const;
 
 /**
- * Saves a score for a game that accepts scores: anonymous, or linked to the
- * player's account (scores.user_id) when there is a session (SPEC 18).
+ * Saves a score for a game that accepts scores, linked to the player's account
+ * (scores.user_id). Requires a session: anonymous requests are rejected, matching
+ * the proxy rule that only signed-in players can open /games/[id]/play.
  * The same rules are enforced again by CHECKs and RLS in the database, since the
  * publishable key can also insert directly.
  */
@@ -47,23 +48,20 @@ export async function saveScore(input: {
   }
 
   try {
+    // Session first: anonymous requests never reach the catalog or the DB.
+    // getClaims() validates the JWT; user_id never comes from the browser.
+    const supabase = await createClient();
+    const { data: auth } = await supabase.auth.getClaims();
+    const userId = auth?.claims?.sub;
+    if (!userId) return { ok: false, error: ERRORS.session };
+
     const game = await getGame(gameId);
     if (!game?.acceptsScores) return { ok: false, error: ERRORS.game };
 
-    // SPEC 18: with a session, insert with the cookie-bound client so RLS can
-    // check user_id = auth.uid(). user_id never comes from the browser.
-    // Without a session, the anonymous insert stays as it was.
-    const sessionClient = await createClient();
-    const { data: auth } = await sessionClient.auth.getClaims();
-    const userId = auth?.claims?.sub;
-
-    const { error } = userId
-      ? await sessionClient
-          .from("scores")
-          .insert({ game_id: gameId, initials, score, user_id: userId })
-      : await createPublicClient()
-          .from("scores")
-          .insert({ game_id: gameId, initials, score });
+    // Cookie-bound client so RLS checks user_id = auth.uid().
+    const { error } = await supabase
+      .from("scores")
+      .insert({ game_id: gameId, initials, score, user_id: userId });
 
     if (error) {
       console.error(`saveScore: insert failed (${error.code})`);
