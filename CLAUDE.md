@@ -94,6 +94,7 @@ Copy `.env.example` to `.env.local`:
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — public by design; data is protected by RLS. Never use the `service_role` key.
 - `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` — contact form (server-only).
 - `SITE_URL` — base URL without trailing slash (server-only, e.g. `http://localhost:3000`); builds the auth links (email confirmation, recovery, OAuth `redirectTo`). Must match Supabase's Redirect URLs.
+- `RATE_LIMIT_SECRET` — server-only HMAC secret for the per-player rate limits (SPEC 19). Missing → the limiter fails open and logs an error. The player's IP is read from `x-forwarded-for` (first value) or `x-real-ip`: the host must set them (Vercel or a reverse proxy), otherwise every request shares the `"unknown"` bucket.
 
 Supabase clients read env vars inside the function, never at module level, so `npm run build` works without them.
 
@@ -114,12 +115,14 @@ Supabase clients read env vars inside the function, never at module level, so `n
 - `lib/skins.ts` (SPEC 10) — shared skin contract (`SkinId`: `classic` | `neon` | `retro`, `DEFAULT_SKIN`, localStorage persistence used by `GamePlayer` + `components/SkinPicker.tsx`). Each game's palettes live in `lib/<game>/skins.ts`.
 - `lib/auth.ts` (SPEC 18) — framework-free auth rules shared by forms and actions: `ALIAS_RE`, `PASSWORD_MIN` (8), `safeNext`, validators, `AUTH_ERRORS`/`AUTH_NOTICES`, Supabase error-code mapping.
 - `lib/session.ts` (SPEC 18, `server-only`) — `getCurrentProfile()` → `{ alias } | null`. Per request (cookies + `await connection()`, because `getClaims()` reads `Date.now()`): never inside `'use cache'`. `components/Nav.tsx` is a Server Component that calls it and renders the client `components/NavView.tsx`.
+- `lib/rate-limit.ts` (SPEC 19, `server-only`) — `rateLimit(bucket, value)` + `clientIp()`; limits in `RATE_LIMITS`. Called at the start of `signIn`, `signUp`, `requestPasswordReset` and `sendContactMessage` (after validation, before Supabase/Resend); over the limit they return `AUTH_ERRORS.rateLimit` / contact `reason: "rate"`. Fails open. Supabase Auth's own rate limits only see the server's IP, so they are just a global ceiling.
 - `lib/input.ts` (SPEC 11) — shared input contract (`GameAction`, `GameInput`): keyboard and `components/TouchPad.tsx` both drive engines through it.
 
 ### Database (`supabase/migrations/`)
 
 - Tables `games` (catalog; `accepts_scores` flag, `sort_order`, `cover`, `color`), `scores` (`game_id`, 3-char `initials` `^[A-Z0-9]{3}$`, `score` 0–9,999,999, nullable `user_id` → `auth.users` `on delete set null`) and `profiles` (SPEC 18: `id` → `auth.users`, unique `alias` `^[a-z0-9_]{3,16}$`).
 - `profiles` rows are created only by the `on_auth_user_created` trigger (`handle_new_user`): the alias chosen at sign-up, or one auto-generated for OAuth users (`_2`, `_3`… suffix on collision; it never fails). `is_alias_available(text)` (security definer, callable by `anon`) backs the sign-up check.
+- Rate limits (SPEC 19): table `private.rate_limits` (schema not exposed by the API; RLS on, no policies) written only by `public.rate_limit_consume(bucket, key, max, window_seconds)` (security definer, executable by `anon`/`authenticated`; keys are 64-hex HMACs, so no IP/email is stored).
 - Views `leaderboard` (rank per game; tie → oldest score wins) and `game_stats` (best, count).
 - RLS: public read of `games`/`scores`; `scores` read is granted **per column, without `user_id`** (never `select *` on `scores`). Insert only into games with `accepts_scores = true`, and `user_id` must be null or `auth.uid()`. Insertable: `game_id, initials, score` (+ `user_id` for `authenticated`). `profiles`: each user reads only their own row.
 - Making a game score-enabled = a migration that sets `accepts_scores = true`.

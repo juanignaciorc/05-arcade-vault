@@ -182,6 +182,15 @@ export type Database = {
     }
     Functions: {
       is_alias_available: { Args: { p_alias: string }; Returns: boolean }
+      rate_limit_consume: {
+        Args: {
+          p_bucket: string
+          p_key: string
+          p_max: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

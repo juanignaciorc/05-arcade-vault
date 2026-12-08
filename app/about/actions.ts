@@ -2,8 +2,13 @@
 
 import { Resend } from "resend";
 import { parseContact, type ContactState } from "@/lib/contact";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
-const REQUIRED_ENV = ["RESEND_API_KEY", "CONTACT_FROM_EMAIL", "CONTACT_TO_EMAIL"] as const;
+const REQUIRED_ENV = [
+  "RESEND_API_KEY",
+  "CONTACT_FROM_EMAIL",
+  "CONTACT_TO_EMAIL",
+] as const;
 
 // Control characters plus Unicode line/paragraph separators, kept out of the subject.
 const CONTROL_CHARS = /[\p{Cc}\p{Zl}\p{Zp}]/gu;
@@ -22,6 +27,11 @@ export async function sendContactMessage(
   const input = parseContact(formData);
   if (!input) return { status: "error", reason: "validation" };
 
+  // SPEC 19: per-IP limit, checked before spending any Resend quota.
+  if (!(await rateLimit("contact_ip", await clientIp()))) {
+    return { status: "error", reason: "rate" };
+  }
+
   const {
     RESEND_API_KEY: apiKey,
     CONTACT_FROM_EMAIL: from,
@@ -29,7 +39,9 @@ export async function sendContactMessage(
   } = process.env;
   if (!apiKey || !from || !to) {
     const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
-    console.error(`[contact] Missing environment variables: ${missing.join(", ")}`);
+    console.error(
+      `[contact] Missing environment variables: ${missing.join(", ")}`,
+    );
     return { status: "error", reason: "send" };
   }
 
@@ -49,7 +61,9 @@ export async function sendContactMessage(
       return { status: "error", reason: "send" };
     }
   } catch (error) {
-    console.error(`[contact] Unexpected error: ${error instanceof Error ? error.name : "unknown"}`);
+    console.error(
+      `[contact] Unexpected error: ${error instanceof Error ? error.name : "unknown"}`,
+    );
     return { status: "error", reason: "send" };
   }
 
