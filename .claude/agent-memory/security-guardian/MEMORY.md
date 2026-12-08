@@ -2,31 +2,57 @@
 
 Proyecto Supabase: `vhppaupcvsmnxayomhxg`. Fuente de verdad: `references/security/checklist.md`.
 
-## Estado conocido (semilla, 2026-12-07 — tomada del checklist, re-verificar en la primera auditoría)
+## Estado por ítem (última auditoría completa: 2026-12-07)
 
-| Ítem                                           | Estado           | Nota                                                            |
-| ---------------------------------------------- | ---------------- | --------------------------------------------------------------- |
-| RLS en `games`, `scores`, `profiles`           | sin-verificar    | checklist dice ok (verificado en remoto 2026-12-07)             |
-| Vistas `leaderboard`/`game_stats` invoker      | sin-verificar    | creadas con `security_invoker = true`                           |
-| `scores` select por columna sin `user_id`      | sin-verificar    | checklist dice ok                                               |
-| `rls_auto_enable()` EXECUTE anon/authenticated | sin-verificar    | revocado en `20261207233624_revoke_rls_auto_enable_execute.sql` |
-| `service_role` en el código                    | sin-verificar    | checklist dice ok                                               |
-| Headers en `next.config.ts`                    | sin-verificar    | nosniff, DENY, strict-origin-when-cross-origin                  |
-| CSP / HSTS                                     | sin-verificar    | no configurados aún                                             |
-| Password requirements (dashboard)              | ok               | activado 2026-12-07 (confirmado por el usuario)                 |
-| Minimum password length 8 (dashboard)          | manual-pendiente |                                                                 |
-| Leaked password protection (dashboard)         | manual-pendiente | requiere plan Pro                                               |
-| Rate limit sign-ups 15/5 min (dashboard)       | manual-pendiente |                                                                 |
+| Ítem                                           | Estado           | Nota                                                                           |
+| ---------------------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
+| RLS en `games`, `scores`, `profiles`           | ok (2026-12-07)  | relrowsecurity = true                                                          |
+| Políticas (`pg_policies`)                      | ok (2026-12-07)  | 4 políticas; sin escrituras permisivas; profiles select `(select auth.uid())`  |
+| Grants tablas / columnas                       | ok (2026-12-07)  | scores select por columna sin user_id; insert user_id solo authenticated       |
+| Vistas `leaderboard`/`game_stats` invoker      | ok (2026-12-07)  | reloptions security_invoker=true                                               |
+| Funciones SECURITY DEFINER                     | ok (2026-12-07)  | search_path fijado en las 3; handle_new_user y rls_auto_enable sin EXECUTE API |
+| Constraints de datos                           | ok (2026-12-07)  |                                                                                |
+| Extensiones en public                          | ok (2026-12-07)  | ninguna                                                                        |
+| Migraciones repo ↔ remoto (13)                 | ok (2026-12-07)  | versiones y nombres coinciden                                                  |
+| `rls_auto_enable`/`ensure_rls` fuera del repo  | ok               | `20261208015224_codify_rls_auto_enable.sql` aplicada 2026-12-07                |
+| Secuencia + default privileges a anon/auth     | ok               | `20261208015225_harden_default_privileges.sql` aplicada 2026-12-07             |
+| Secretos / service_role / .env                 | ok (2026-12-07)  | git grep limpio; solo .env.example versionado                                  |
+| server-only / 'use cache'                      | ok (2026-12-07)  |                                                                                |
+| Server Actions (validación, errores fijos)     | ok (2026-12-07)  |                                                                                |
+| Open redirect `safeNext`                       | ok (2026-12-07)  | corregido: aceptaba `/\t/evil.com`, `/\n/evil.com`                             |
+| XSS sinks                                      | ok (2026-12-07)  | ninguno                                                                        |
+| Headers nosniff/DENY/Referrer/Permissions/HSTS | ok (2026-12-07)  | Permissions-Policy y HSTS (solo prod) agregados; verificado con curl           |
+| CSP                                            | pendiente-spec   | `specs/20-content-security-policy.md`                                          |
+| Rate limiting propio (auth + contacto)         | pendiente-spec   | `specs/19-rate-limit-server-actions.md`                                        |
+| npm audit (prod)                               | ok (2026-12-07)  | 0 vulnerabilidades                                                             |
+| Password requirements (dashboard)              | ok               | confirmado por el usuario 2026-12-07                                           |
+| Minimum password length 8 (dashboard)          | ok               | confirmado por el usuario 2026-12-07                                           |
+| Leaked password protection (dashboard)         | aceptado         | diferido por decisión del usuario 2026-12-07 (plan Pro); advisor lo marca      |
+| Rate limit sign-ups 15/5 min (dashboard)       | manual-pendiente | NO bajarlo antes de SPEC 19: Supabase ve la IP del servidor para todos         |
+| Resto de `supabase-auth-setup.md` (URL, SMTP…) | manual-pendiente | sin confirmación del usuario                                                   |
 
 ## Excepciones aceptadas
 
-- `is_alias_available(text)` ejecutable por `anon`: intencional (chequeo de alias en el registro; solo devuelve booleano).
+- `is_alias_available(text)` ejecutable por `anon` y `authenticated`: intencional (solo devuelve booleano). Advisor lints 0028/0029.
 - Advisor `auth_leaked_password_protection`: aceptado hasta que se active el paso manual (requiere plan Pro).
+- Advisor perf `unused_index` `scores_user_idx`: no es de seguridad; esperable con la base recién recreada.
 
 ## Hallazgos abiertos
 
-- (ninguno registrado todavía)
+- [medio] Deriva: `rls_auto_enable()` + event trigger `ensure_rls` creados desde el dashboard, no en migraciones. Además `20261207233624` revoca sobre esa función, así que un `db reset` desde el repo falla ahí. Migración nueva escrita; falta que el usuario decida si protege la vieja con un `if to_regprocedure(...) is not null`.
+- [medio] Rate limits de Auth comparten la IP del servidor (publishable key no permite `Sb-Forwarded-For`). Contacto sin límite. → SPEC 19.
+- [medio] Sin CSP → SPEC 20.
+- [bajo] `scores_id_seq` con UPDATE para anon/authenticated; default privileges amplios en `public`. → migración `..015225`.
+- [bajo] Local `config.jsonc`: `secure_password_change: false`, `enable_confirmations: false` (difiere del remoto; solo local).
+
+## Notas técnicas
+
+- Server Actions de auth llaman a Supabase desde el servidor: cualquier límite "por IP" de Supabase ve la IP del server.
+- `npm run lint` falla por `.claude/worktrees/` (worktrees locales, excluidos en `.git/info/exclude`); usar `npx eslint --ignore-pattern ".claude/worktrees/**" .`.
+- La base remota se recreó el 2026-12-07 aplicando las 13 migraciones; `auth.users` vaciado.
 
 ## Historial
 
 - 2026-12-07: agente creado; memoria sembrada desde el checklist.
+- 2026-12-07: primera auditoría completa. Fix `safeNext` + headers; 2 migraciones y SPEC 19/20 escritas (sin aplicar ni aprobar).
+- 2026-12-07: el usuario confirmó Minimum password length 8 en el dashboard y difirió leaked password protection. Migraciones 20261208015224 y 20261208015225 aplicadas en remoto (15/15) y verificadas; advisor: solo is_alias_available (aceptado) y leaked password (aceptado).

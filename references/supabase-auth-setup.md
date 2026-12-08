@@ -35,9 +35,9 @@ Si una URL de redirección no está en esta lista, Supabase usa la Site URL en s
 
 - [ ] **Enable Email provider:** activado.
 - [ ] **Confirm email:** activado.
-- [ ] **Minimum password length:** `8`.
+- [x] **Minimum password length:** `8` (2026-12-07).
 - [ ] **Password requirements:** `Lowercase, uppercase letters, digits and symbols`. La app aplica la misma regla en `validatePassword` (`lib/auth.ts`); si se cambia acá, cambiarla también allá.
-- [ ] **Prevent use of leaked passwords:** activado (chequea contra HaveIBeenPwned; requiere plan Pro). Si queda desactivado, el Security Advisor lo marca como warning `auth_leaked_password_protection`.
+- [ ] **Prevent use of leaked passwords** (diferido por decisión del usuario, 2026-12-07)**:** activado (chequea contra HaveIBeenPwned; requiere plan Pro). Si queda desactivado, el Security Advisor lo marca como warning `auth_leaked_password_protection`.
 
 ## 4. SMTP de Resend
 
@@ -55,7 +55,7 @@ Requisito: un dominio verificado en Resend (**Resend → Domains**). Con el remi
 **Authentication → Rate Limits**
 
 - [ ] Con SMTP propio, subir **Rate limit for sending emails** a un valor razonable (p. ej. 30 por hora).
-- [ ] **Rate limit for sign-ups and sign-ins:** bajarlo a `15` por 5 minutos por IP (anti-bot; el default es 30).
+- [ ] **Rate limit for sign-ups and sign-ins:** bajarlo a `15` por 5 minutos por IP (anti-bot; el default es 30). **Esperar a `specs/19-rate-limit-server-actions.md`:** la app llama a Auth desde el servidor con la publishable key, así que Supabase ve la IP del servidor Next para todos los jugadores (reenviar la IP real con `Sb-Forwarded-For` exige una secret key, que el proyecto no usa). Con 15, el límite sería para todo el sitio junto.
 
 ## 5. Plantillas de email
 

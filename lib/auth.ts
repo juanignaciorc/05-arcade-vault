@@ -103,15 +103,36 @@ export function authErrorMessage(code: string | undefined): {
   }
 }
 
+/** Placeholder origin used only to check that `next` resolves to a same-origin path. */
+const SAFE_NEXT_ORIGIN = "http://safe-next.invalid";
+/**
+ * Control characters and whitespace. URL parsers silently strip tabs and line
+ * breaks, so "/\t/evil.com" would otherwise become "//evil.com".
+ */
+const UNSAFE_NEXT_CHARS = /[\u0000-\u001F\u007F\s]/;
+
 /**
  * Only internal paths are accepted as a post-login destination: must start with
- * "/" but not "//" (protocol-relative) nor "/\" (some browsers treat it as "//").
- * Anything else falls back to DEFAULT_NEXT, so `next` can never be an open redirect.
+ * "/" but not "//" (protocol-relative) nor "/\" (some browsers treat it as "//"),
+ * must not contain control characters or whitespace, and must still resolve to
+ * the same origin once parsed as a URL. Anything else falls back to
+ * DEFAULT_NEXT, so `next` can never be an open redirect.
  */
 export function safeNext(next: unknown): string {
   if (typeof next !== "string") return DEFAULT_NEXT;
-  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\"))
+  if (
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.startsWith("/\\") ||
+    UNSAFE_NEXT_CHARS.test(next)
+  )
     return DEFAULT_NEXT;
+  try {
+    if (new URL(next, SAFE_NEXT_ORIGIN).origin !== SAFE_NEXT_ORIGIN)
+      return DEFAULT_NEXT;
+  } catch {
+    return DEFAULT_NEXT;
+  }
   return next;
 }
 

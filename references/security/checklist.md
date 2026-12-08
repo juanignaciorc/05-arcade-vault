@@ -1,22 +1,35 @@
 ## Checklist de seguridad básico
 
-- [x] RLS: Row Level Security habilitado en las tablas `games`, `scores` y `profiles` (verificado en la base remota). `leaderboard` y `game_stats` son **vistas**: no llevan RLS propio, se crean con `security_invoker = true` y por eso aplican el RLS de `scores`/`games` con los permisos de quien consulta.
-- [ ] Minimum password length — mínimo 8 caracteres. **Manual** en el dashboard (Authentication → Sign In / Providers → Email). La app ya lo exige (`PASSWORD_MIN` en `lib/auth.ts`) y `supabase/config.jsonc` lo tiene en 8 para el entorno local.
-- [x] Password requirements — activado en el dashboard (2026-12-07): `Lowercase, uppercase letters, digits and symbols`. La app aplica la misma regla en `validatePassword` (`lib/auth.ts`), muestra la pista bajo el campo de registro y de nueva contraseña, y `weak_password` se traduce a `LA CONTRASEÑA NECESITA MAYÚSCULA, MINÚSCULA, NÚMERO Y SÍMBOLO`. SPEC 18 actualizada.
-- [ ] Leaked password protection — **manual** en el dashboard (Authentication → Sign In / Providers → Email → _Prevent use of leaked passwords_). Requiere plan Pro.
-- [ ] Max signup rate — limitar signups por IP (anti-bot). **Manual** en el dashboard (Authentication → Rate Limits → _sign-ups and sign-ins_: 15 cada 5 min). Local: `supabase/config.jsonc`.
-- [x] Headers de seguridad en Next.js — `next.config.ts` envía `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: strict-origin-when-cross-origin` en todas las rutas.
+- [x] RLS: Row Level Security habilitado en las tablas `games`, `scores` y `profiles` (re-verificado en remoto 2026-12-07: `relrowsecurity = true` en las tres). `leaderboard` y `game_stats` son **vistas**: no llevan RLS propio, se crean con `security_invoker = true` (verificado en `pg_class.reloptions` 2026-12-07) y por eso aplican el RLS de `scores`/`games` con los permisos de quien consulta.
+- [x] Minimum password length — mínimo 8 caracteres. Configurado en el dashboard (2026-12-07, confirmado por el usuario) (Authentication → Sign In / Providers → Email). La app ya lo exige (`PASSWORD_MIN` en `lib/auth.ts`) y `supabase/config.jsonc` lo tiene en 8 para el entorno local.
+- [x] Password requirements — activado en el dashboard (2026-12-07): `Lowercase, uppercase letters, digits and symbols`. La app aplica la misma regla en `validatePassword` (`lib/auth.ts`), muestra la pista bajo el campo de registro y de nueva contraseña, y `weak_password` se traduce a `LA CONTRASEÑA NECESITA MAYÚSCULA, MINÚSCULA, NÚMERO Y SÍMBOLO`. SPEC 18 actualizada. `supabase/config.jsonc`: `lower_upper_letters_digits_symbols`.
+- [ ] Leaked password protection — **manual** en el dashboard (Authentication → Sign In / Providers → Email → _Prevent use of leaked passwords_). Requiere plan Pro. **Diferido** (decisión del usuario, 2026-12-07): no se activa por ahora; el advisor seguirá marcando `auth_leaked_password_protection` y se acepta.
+- [ ] Max signup rate — limitar signups por IP (anti-bot). **Manual** en el dashboard (Authentication → Rate Limits → _sign-ups and sign-ins_: 15 cada 5 min). Local: `supabase/config.jsonc`. **Atención (2026-12-07):** todas las llamadas a Auth salen del servidor Next con la publishable key, y Supabase solo acepta la IP reenviada (`Sb-Forwarded-For`) con una secret key: el límite "por IP" cuenta la IP del servidor para todo el sitio. Bajarlo a 15 dejaría 15 intentos cada 5 min para todos los jugadores juntos. No bajarlo hasta implementar `specs/19-rate-limit-server-actions.md`.
+- [x] Headers de seguridad en Next.js — `next.config.ts` envía `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` y `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()` en todas las rutas, y `Strict-Transport-Security: max-age=63072000` solo en producción (2026-12-07, verificado con `curl -sI` contra `next start`).
+- [ ] Content-Security-Policy — no configurada. Diseño en `specs/20-content-security-policy.md` (Draft, 2026-12-07).
+- [ ] Rate limiting propio en Server Actions (login, registro, recuperación, contacto) — `specs/19-rate-limit-server-actions.md` (Draft, 2026-12-07). El contacto hoy solo tiene honeypot.
 
-Los tres pasos manuales también están en `references/supabase-auth-setup.md`. La configuración de Auth del proyecto remoto no se cambia con migraciones ni con el MCP de Supabase.
+Los pasos manuales de Auth también están en `references/supabase-auth-setup.md`. La configuración de Auth del proyecto remoto no se cambia con migraciones ni con el MCP de Supabase.
+
+## Aplicación
+
+- [x] Open redirect — `safeNext` (`lib/auth.ts`) rechaza además caracteres de control y espacios y exige que el destino resuelva al mismo origen (2026-12-07). Antes aceptaba `/\t/evil.com` y `/\n/evil.com`, que `new URL()` y el navegador convierten en `//evil.com` (afectaba `/auth/confirm`, `/auth/callback`, las Server Actions de auth y `JUGAR COMO INVITADO`). Probado contra `//`, `/\`, `/%2F%2F`, `https:`, `javascript:`, `\t`, `\n`, `\r\n`, NBSP, U+2028.
+- [x] Server Actions — `saveScore`, las 6 acciones de auth y `sendContactMessage` validan en servidor, devuelven solo mensajes fijos y toman `user_id` solo de `getClaims()` (2026-12-07). Contacto: honeypot, límites de longitud, sin saltos de línea en asunto ni `replyTo`.
+- [x] Límite servidor/cliente — `server-only` en `lib/catalog.ts`, `lib/scores.ts`, `lib/session.ts`, `lib/supabase/server.ts`, `lib/supabase/public.ts`; dentro de `'use cache'` solo se usa `lib/supabase/public.ts` (2026-12-07).
+- [x] XSS — sin `dangerouslySetInnerHTML`, `innerHTML`, `eval` ni `new Function` en `app/`, `components/`, `lib/` (2026-12-07).
+- [x] Dependencias — `npm audit --omit=dev`: 0 vulnerabilidades (2026-12-07).
 
 ## Por el lado de Supabase
 
-- [x] Security Advisor revisado (2026-12-07):
-  - `rls_auto_enable()` (función `SECURITY DEFINER` del event trigger que activa RLS en tablas nuevas) era ejecutable por `anon`/`authenticated` vía `/rest/v1/rpc`. Se revocó con la migración `20261207233624_revoke_rls_auto_enable_execute.sql`.
-  - `is_alias_available(text)` sigue ejecutable por `anon`: **es intencional** (el formulario de registro chequea el alias antes de crear la cuenta). Solo devuelve un booleano.
+- [x] Security Advisor revisado (2026-12-07, tras recrear la base):
+  - `rls_auto_enable()` (función `SECURITY DEFINER` del event trigger `ensure_rls` que activa RLS en tablas nuevas de `public`) no es ejecutable por `anon`/`authenticated` (revocado en `20261207233624_revoke_rls_auto_enable_execute.sql`; `has_function_privilege` = false).
+  - `is_alias_available(text)` sigue ejecutable por `anon` y `authenticated`: **es intencional** (el formulario de registro chequea el alias antes de crear la cuenta). Solo devuelve un booleano.
   - `auth_leaked_password_protection`: se resuelve con el paso manual de arriba.
-- [x] Sin `service_role` en el código; los clientes usan la publishable key y RLS.
-- [x] Lectura de `scores` concedida por columna, sin `user_id`.
+- [x] Deriva repo ↔ remoto — `rls_auto_enable()` y el event trigger `ensure_rls` existen en remoto pero en ninguna migración. Migración `20261208015224_codify_rls_auto_enable.sql` aplicada en remoto (2026-12-07). Las 15 migraciones del repo coinciden con `supabase_migrations` en versión y nombre.
+- [x] Privilegios por defecto — `scores_id_seq` tenía `USAGE/SELECT/UPDATE` para `anon`/`authenticated`, y los default privileges de `postgres` en `public` dan `ALL`/`EXECUTE` a los roles de la API en cada objeto nuevo. Migración `20261208015225_harden_default_privileges.sql` aplicada en remoto (2026-12-07): `anon` ya no tiene `UPDATE` sobre `scores_id_seq` y los default privileges de `postgres` en `public` no incluyen a `anon`/`authenticated`.
+- [x] Sin `service_role` ni claves hardcodeadas en el código versionado (`git grep`, 2026-12-07); `.env*` ignorado y nunca commiteado salvo `.env.example`.
+- [x] Lectura de `scores` concedida por columna, sin `user_id` (`column_privileges` 2026-12-07: `id, game_id, initials, score, created_at`). Insert: `game_id, initials, score` (+ `user_id` solo `authenticated`). Sin update/delete.
+- [x] Constraints: `initials ^[A-Z0-9]{3}$`, `score` 0–9,999,999, `alias ^[a-z0-9_]{3,16}$` único, FK `scores.user_id → auth.users on delete set null` (2026-12-07).
 
 ## Auditoría repetible
 
