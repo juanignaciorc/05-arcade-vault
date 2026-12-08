@@ -35,11 +35,13 @@ Proyecto Supabase: `vhppaupcvsmnxayomhxg`. Fuente de verdad: `references/securit
 
 - `is_alias_available(text)` ejecutable por `anon` y `authenticated`: intencional (solo devuelve booleano). Advisor lints 0028/0029.
 - Advisor `auth_leaked_password_protection`: aceptado hasta que se active el paso manual (requiere plan Pro).
+- `rate_limit_consume(text, text, integer, integer)` ejecutable por `anon` y `authenticated` (lints 0028/0029): aceptado por el usuario (SPEC 19, 2026-12-07); claves HMAC, no puede apuntar a otro jugador.
+- `rls_enabled_no_policy` (INFO) en `private.rate_limits`: intencional (solo la escribe la función; esquema no expuesto).
 - Advisor perf `unused_index` `scores_user_idx`: no es de seguridad; esperable con la base recién recreada.
 
 ## Hallazgos abiertos
 
-- [medio] Deriva: `rls_auto_enable()` + event trigger `ensure_rls` creados desde el dashboard, no en migraciones. Además `20261207233624` revoca sobre esa función, así que un `db reset` desde el repo falla ahí. Migración nueva escrita; falta que el usuario decida si protege la vieja con un `if to_regprocedure(...) is not null`.
+- [resuelto 2026-12-07] Deriva `rls_auto_enable()`/`ensure_rls`: codificada en `20261208015224` y `20261207233624` protegida con `to_regprocedure` (el usuario lo aprobó).
 - [medio] Rate limits de Auth comparten la IP del servidor (publishable key no permite `Sb-Forwarded-For`). Contacto sin límite. → SPEC 19.
 - [medio] Sin CSP → SPEC 20.
 - [bajo] `scores_id_seq` con UPDATE para anon/authenticated; default privileges amplios en `public`. → migración `..015225`.

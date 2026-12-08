@@ -1,6 +1,11 @@
 "use client";
 
-import { useActionState, useLayoutEffect, useState, type FormEvent } from "react";
+import {
+  useActionState,
+  useLayoutEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { sendContactMessage } from "@/app/about/actions";
 import { INITIAL_CONTACT_STATE, type ContactState } from "@/lib/contact";
 
@@ -9,6 +14,7 @@ const SHAKE_MS = 400; // matches the `shake` animation in globals.css
 const ERROR_TEXT = {
   validation: "▸ ERROR: REVISA LOS DATOS E INTÉNTALO DE NUEVO.",
   send: "▸ ERROR: NO SE PUDO ENVIAR EL MENSAJE. INTÉNTALO DE NUEVO.",
+  rate: "▸ ERROR: DEMASIADOS MENSAJES. INTÉNTALO MÁS TARDE.",
 } as const;
 
 /**
@@ -41,7 +47,10 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
   };
 
   const [state, formAction, pending] = useActionState(
-    async (prevState: ContactState, formData: FormData): Promise<ContactState> => {
+    async (
+      prevState: ContactState,
+      formData: FormData,
+    ): Promise<ContactState> => {
       let result: ContactState;
       try {
         result = await sendContactMessage(prevState, formData);
@@ -64,7 +73,11 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
   };
 
   return (
-    <form className={"contact-form" + (shake ? " shake" : "")} action={formAction} onSubmit={onSubmit}>
+    <form
+      className={"contact-form" + (shake ? " shake" : "")}
+      action={formAction}
+      onSubmit={onSubmit}
+    >
       {state.status !== "success" ? (
         <>
           <div className="field">
@@ -108,7 +121,12 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
               {ERROR_TEXT[state.reason]}
             </div>
           )}
-          <button className="btn xl press" type="submit" disabled={pending} style={{ width: "100%" }}>
+          <button
+            className="btn xl press"
+            type="submit"
+            disabled={pending}
+            style={{ width: "100%" }}
+          >
             {pending ? "▶  ENVIANDO…" : "▶  ENVIAR MENSAJE"}
           </button>
         </>
@@ -122,14 +140,15 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
           </div>
           <div className="term-body">
             <div className="line">
-              <span className="prompt">vault@arcade:~$</span> ./send_message --to=team
+              <span className="prompt">vault@arcade:~$</span> ./send_message
+              --to=team
             </div>
             <div className="line dim">[OK] Conectando con servidor…</div>
             <div className="line dim">[OK] Validando contenido…</div>
             <div className="line dim">[OK] Transmitiendo paquete…</div>
             <div className="line success">
-              &gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS, {state.name.toUpperCase()}.
-              <span className="caret">_</span>
+              &gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS,{" "}
+              {state.name.toUpperCase()}.<span className="caret">_</span>
             </div>
             <div style={{ marginTop: 18 }}>
               <button className="btn ghost" type="button" onClick={onReset}>
