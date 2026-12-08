@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import FeatureIcon from "@/components/FeatureIcon";
+import HomeAuthCta, { HomeAuthCtaFallback } from "@/components/HomeAuthCta";
 import FloatingSilhouettes from "@/components/FloatingSilhouettes";
 import MiniCard from "@/components/MiniCard";
 import RevealObserver from "@/components/RevealObserver";
@@ -43,9 +45,9 @@ export default async function Home() {
             <Link href="/games" className="btn xl pulse">
               ▶ EXPLORAR JUEGOS
             </Link>
-            <Link href="/auth" className="btn xl magenta">
-              ✦ CREAR CUENTA
-            </Link>
+            <Suspense fallback={<HomeAuthCtaFallback variant="hero" />}>
+              <HomeAuthCta variant="hero" />
+            </Suspense>
           </div>
           <div className="hero-scroll" aria-hidden="true">
             <span>DESLIZA</span>
@@ -195,13 +197,9 @@ export default async function Home() {
                 <li key={perk}>{perk}</li>
               ))}
             </ul>
-            <Link
-              href="/auth"
-              className="btn xl pulse"
-              style={{ width: "100%" }}
-            >
-              EMPEZAR GRATIS →
-            </Link>
+            <Suspense fallback={<HomeAuthCtaFallback variant="pricing" />}>
+              <HomeAuthCta variant="pricing" />
+            </Suspense>
             <div className="pc-foot">No pedimos tarjeta. Nunca lo haremos.</div>
             <div className="pc-stamp pixel">
               FREE
