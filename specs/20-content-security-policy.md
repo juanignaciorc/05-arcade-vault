@@ -1,6 +1,6 @@
 # SPEC 20 — Content-Security-Policy
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 18
 > **Date:** 2026-12-07
 > **Objective:** Enviar una `Content-Security-Policy` que limite de dónde se cargan scripts, estilos, fuentes y conexiones, sin romper Next.js (scripts inline de hidratación), Google Fonts, Supabase ni el flujo OAuth.

@@ -1,6 +1,6 @@
 # SPEC 19 — Rate limiting propio en las Server Actions de auth y contacto
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 03, SPEC 18
 > **Date:** 2026-12-07
 > **Objective:** Limitar por IP real del jugador los intentos de login, registro, recuperación de contraseña y envío del formulario de contacto, porque los rate limits de Supabase Auth hoy ven una sola IP (la del servidor Next) para todo el sitio y el contacto no tiene ningún límite.
