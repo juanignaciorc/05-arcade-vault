@@ -13,10 +13,19 @@ import {
   isOAuthProvider,
   type AuthResult,
 } from "@/lib/auth";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 // All actions return fixed Spanish messages (lib/auth.ts) and log only error
 // codes: raw Supabase errors never reach the player.
+
+/**
+ * SPEC 19: true when every check passes. All of them are counted (in parallel),
+ * so an attacker cannot skip one bucket by tripping another first.
+ */
+async function withinLimits(...checks: Promise<boolean>[]): Promise<boolean> {
+  return (await Promise.all(checks)).every(Boolean);
+}
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -37,6 +46,13 @@ export async function signIn(
   if (!password) {
     return { ok: false, error: AUTH_ERRORS.invalidCredentials };
   }
+
+  const ip = await clientIp();
+  const allowed = await withinLimits(
+    rateLimit("sign_in_ip", ip),
+    rateLimit("sign_in_ip_email", `${ip}|${email}`),
+  );
+  if (!allowed) return { ok: false, error: AUTH_ERRORS.rateLimit };
 
   try {
     const supabase = await createClient();
@@ -86,6 +102,10 @@ export async function signUp(
   const invalid =
     validateAlias(alias) ?? validateEmail(email) ?? validatePassword(password);
   if (invalid) return invalid;
+
+  if (!(await rateLimit("sign_up_ip", await clientIp()))) {
+    return { ok: false, error: AUTH_ERRORS.rateLimit };
+  }
 
   const base = siteUrl("signUp");
   if (!base) return { ok: false, error: AUTH_ERRORS.generic };
@@ -198,6 +218,12 @@ export async function requestPasswordReset(
   const email = field(formData, "email").trim().toLowerCase();
   const invalidEmail = validateEmail(email);
   if (invalidEmail) return invalidEmail;
+
+  const allowed = await withinLimits(
+    rateLimit("reset_ip", await clientIp()),
+    rateLimit("reset_email", email),
+  );
+  if (!allowed) return { ok: false, error: AUTH_ERRORS.rateLimit };
 
   const base = siteUrl("requestPasswordReset");
   if (!base) return { ok: false, error: AUTH_ERRORS.generic };

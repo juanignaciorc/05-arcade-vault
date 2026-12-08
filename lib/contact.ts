@@ -9,7 +9,7 @@ export interface ContactInput {
 export type ContactState =
   | { status: "idle" }
   | { status: "success"; name: string }
-  | { status: "error"; reason: "validation" | "send" };
+  | { status: "error"; reason: "validation" | "send" | "rate" };
 
 export const CONTACT_LIMITS = { name: 80, email: 254, message: 2000 } as const;
 
@@ -23,7 +23,11 @@ export function parseContact(formData: FormData): ContactInput | null {
   const rawEmail = formData.get("email");
   const rawMessage = formData.get("message");
 
-  if (typeof rawName !== "string" || typeof rawEmail !== "string" || typeof rawMessage !== "string") {
+  if (
+    typeof rawName !== "string" ||
+    typeof rawEmail !== "string" ||
+    typeof rawMessage !== "string"
+  ) {
     return null;
   }
 

@@ -55,7 +55,7 @@ Requisito: un dominio verificado en Resend (**Resend → Domains**). Con el remi
 **Authentication → Rate Limits**
 
 - [ ] Con SMTP propio, subir **Rate limit for sending emails** a un valor razonable (p. ej. 30 por hora).
-- [ ] **Rate limit for sign-ups and sign-ins:** bajarlo a `15` por 5 minutos por IP (anti-bot; el default es 30). **Esperar a `specs/19-rate-limit-server-actions.md`:** la app llama a Auth desde el servidor con la publishable key, así que Supabase ve la IP del servidor Next para todos los jugadores (reenviar la IP real con `Sb-Forwarded-For` exige una secret key, que el proyecto no usa). Con 15, el límite sería para todo el sitio junto.
+- [ ] **Rate limit for sign-ups and sign-ins:** **no bajarlo**: dejar el default (30 cada 5 minutos) o subirlo. La app llama a Auth desde el servidor con la publishable key, así que Supabase ve la IP del servidor Next para todos los jugadores (reenviar la IP real con `Sb-Forwarded-For` exige una secret key, que el proyecto no usa): este límite es un techo global para todo el sitio. El límite por jugador lo pone la app (SPEC 19, `lib/rate-limit.ts`, requiere `RATE_LIMIT_SECRET`).
 
 ## 5. Plantillas de email
 
