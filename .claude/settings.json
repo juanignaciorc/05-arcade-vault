@@ -7,12 +7,17 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-lint.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-lint.mjs"
+            ],
             "timeout": 60,
             "statusMessage": "Limpiando espacios y ejecutando ESLint y Prettier..."
           }
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "security-guidance@anthropic-plugin-directory": true
   }
 }

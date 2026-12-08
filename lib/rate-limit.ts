@@ -20,6 +20,10 @@ import { createPublicClient } from "@/lib/supabase/public";
 export const RATE_LIMITS = {
   sign_in_ip: { max: 10, windowSeconds: 5 * 60 },
   sign_in_ip_email: { max: 5, windowSeconds: 5 * 60 },
+  // Independent of the IP (spoofable when the host does not overwrite
+  // x-forwarded-for). Loose enough that a lockout attack only costs the real
+  // player a short wait.
+  sign_in_email: { max: 20, windowSeconds: 15 * 60 },
   sign_up_ip: { max: 5, windowSeconds: 60 * 60 },
   reset_ip: { max: 3, windowSeconds: 60 * 60 },
   reset_email: { max: 3, windowSeconds: 60 * 60 },
@@ -35,7 +39,10 @@ const MAX_IP_LENGTH = 64;
 /**
  * The player's IP: first value of `x-forwarded-for`, else `x-real-ip`, else
  * "unknown" (one shared bucket). Assumes a host that sets these headers
- * (Vercel or a reverse proxy): see CLAUDE.md › Environment.
+ * (Vercel or a reverse proxy): see CLAUDE.md › Environment. The proxy must
+ * overwrite x-forwarded-for, not append to it: otherwise its first value is
+ * whatever the client sent, and the per-IP buckets can be dodged (the
+ * per-email buckets still hold).
  */
 export async function clientIp(): Promise<string> {
   const h = await headers();
