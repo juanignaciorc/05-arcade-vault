@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNext } from "@/lib/auth";
+import { routeAccessRedirect } from "@/lib/route-access";
 import type { Database } from "@/lib/supabase/database.types";
 
 /**
@@ -11,8 +11,10 @@ import type { Database } from "@/lib/supabase/database.types";
  *    both the forwarded request (so Server Components see them) and the response
  *    (so the browser stores them). Server Components cannot write cookies, so
  *    this is the only place where an expired session gets renewed.
- * 2. Optimistic redirect: `/auth` with a session goes to `?next=` (validated) or
- *    `/games`. Data is still protected by RLS; this is only UX.
+ * 2. Optimistic redirects from the route table in `lib/route-access.ts`: guest-only
+ *    pages (`/auth`) with a session go to `?next=` (validated) or `/games`;
+ *    protected pages without one go to `/auth?next=…`. Data is still protected
+ *    by RLS; this is only UX.
  *
  * Env vars are read inside the function. Without them the request passes through
  * untouched, so a missing `.env.local` never takes the whole site down.
@@ -48,12 +50,15 @@ export async function updateSession(
   const { data } = await supabase.auth.getClaims();
   const hasSession = Boolean(data?.claims?.sub);
 
-  if (hasSession && request.nextUrl.pathname === "/auth") {
+  const redirectTo = routeAccessRedirect(
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+    hasSession,
+  );
+
+  if (redirectTo) {
     const target = request.nextUrl.clone();
-    const next = new URL(
-      safeNext(request.nextUrl.searchParams.get("next")),
-      request.nextUrl.origin,
-    );
+    const next = new URL(redirectTo, request.nextUrl.origin);
     target.pathname = next.pathname;
     target.search = next.search;
     target.hash = "";
