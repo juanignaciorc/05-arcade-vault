@@ -1,9 +1,16 @@
 import type { NextConfig } from "next";
+import { buildCsp } from "./lib/csp";
 
 // Basic hardening sent on every route (references/security/checklist.md).
-// No Content-Security-Policy yet: it needs nonces for Next's scripts plus Google
-// Fonts, Supabase and OAuth sources, so it is designed in a spec, not here.
 const securityHeaders = [
+  // SPEC 20: static policy built in lib/csp.ts (no nonce: see that file).
+  {
+    key: "Content-Security-Policy",
+    value: buildCsp({
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      isDev: process.env.NODE_ENV === "development",
+    }),
+  },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

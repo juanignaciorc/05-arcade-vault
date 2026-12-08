@@ -22,7 +22,7 @@ Proyecto Supabase: `vhppaupcvsmnxayomhxg`. Fuente de verdad: `references/securit
 | Open redirect `safeNext`                       | ok (2026-12-07)  | corregido: aceptaba `/\t/evil.com`, `/\n/evil.com`                             |
 | XSS sinks                                      | ok (2026-12-07)  | ninguno                                                                        |
 | Headers nosniff/DENY/Referrer/Permissions/HSTS | ok (2026-12-07)  | Permissions-Policy y HSTS (solo prod) agregados; verificado con curl           |
-| CSP                                            | pendiente-spec   | `specs/20-content-security-policy.md`                                          |
+| CSP                                            | ok               | SPEC 20, `lib/csp.ts`; `'unsafe-inline'` aceptado (2026-12-08)                 |
 | Rate limiting propio (auth + contacto)         | pendiente-spec   | `specs/19-rate-limit-server-actions.md`                                        |
 | npm audit (prod)                               | ok (2026-12-07)  | 0 vulnerabilidades                                                             |
 | Password requirements (dashboard)              | ok               | confirmado por el usuario 2026-12-07                                           |
@@ -32,6 +32,8 @@ Proyecto Supabase: `vhppaupcvsmnxayomhxg`. Fuente de verdad: `references/securit
 | Resto de `supabase-auth-setup.md` (URL, SMTP…) | manual-pendiente | sin confirmación del usuario                                                   |
 
 ## Excepciones aceptadas
+
+- CSP con `script-src`/`style-src` `'unsafe-inline'` (SPEC 20): aceptado por el usuario 2026-12-08; un nonce rompe el shell prerenderado de cacheComponents.
 
 - `is_alias_available(text)` ejecutable por `anon` y `authenticated`: intencional (solo devuelve booleano). Advisor lints 0028/0029.
 - Advisor `auth_leaked_password_protection`: aceptado hasta que se active el paso manual (requiere plan Pro).
@@ -43,7 +45,7 @@ Proyecto Supabase: `vhppaupcvsmnxayomhxg`. Fuente de verdad: `references/securit
 
 - [resuelto 2026-12-07] Deriva `rls_auto_enable()`/`ensure_rls`: codificada en `20261208015224` y `20261207233624` protegida con `to_regprocedure` (el usuario lo aprobó).
 - [medio] Rate limits de Auth comparten la IP del servidor (publishable key no permite `Sb-Forwarded-For`). Contacto sin límite. → SPEC 19.
-- [medio] Sin CSP → SPEC 20.
+- [resuelto 2026-12-08] CSP → SPEC 20 implementada (`'unsafe-inline'` aceptado por el usuario: nonce incompatible con cacheComponents).
 - [bajo] `scores_id_seq` con UPDATE para anon/authenticated; default privileges amplios en `public`. → migración `..015225`.
 - [bajo] Local `config.jsonc`: `secure_password_change: false`, `enable_confirmations: false` (difiere del remoto; solo local).
 
