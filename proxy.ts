@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
-// SPEC 18: refreshes the Supabase session on every page request and redirects
-// /auth when there is already a session. Logic lives in lib/supabase/proxy.ts.
+// SPEC 18: refreshes the Supabase session on every page request and applies the
+// guest-only / protected route table (lib/route-access.ts). Logic lives in
+// lib/supabase/proxy.ts.
 export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
