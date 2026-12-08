@@ -17,3 +17,7 @@ Los tres pasos manuales también están en `references/supabase-auth-setup.md`. 
   - `auth_leaked_password_protection`: se resuelve con el paso manual de arriba.
 - [x] Sin `service_role` en el código; los clientes usan la publishable key y RLS.
 - [x] Lectura de `scores` concedida por columna, sin `user_id`.
+
+## Auditoría repetible
+
+El agente `security-guardian` (`.claude/agents/security-guardian.md`) audita la base de datos y la aplicación contra este checklist, corrige lo acotado, escribe migraciones (sin aplicarlas) y mantiene este archivo al día. Su memoria está en `.claude/agent-memory/security-guardian/MEMORY.md`.
