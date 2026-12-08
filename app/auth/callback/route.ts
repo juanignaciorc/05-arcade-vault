@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth";
+import { siteHref } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -14,8 +15,11 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"));
 
+  // SITE_URL, not the Host header (lib/site-url.ts).
   const to = (path: string) =>
-    NextResponse.redirect(new URL(path, request.nextUrl.origin));
+    NextResponse.redirect(
+      siteHref(path, request.nextUrl.origin, "auth/callback"),
+    );
 
   if (!code || searchParams.has("error")) {
     if (searchParams.has("error")) {

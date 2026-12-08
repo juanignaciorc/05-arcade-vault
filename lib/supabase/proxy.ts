@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { routeAccessRedirect } from "@/lib/route-access";
+import { siteHref } from "@/lib/site-url";
 import type { Database } from "@/lib/supabase/database.types";
 
 /**
@@ -57,11 +58,9 @@ export async function updateSession(
   );
 
   if (redirectTo) {
-    const target = request.nextUrl.clone();
-    const next = new URL(redirectTo, request.nextUrl.origin);
-    target.pathname = next.pathname;
-    target.search = next.search;
-    target.hash = "";
+    // SITE_URL, not the Host header (lib/site-url.ts). redirectTo is always an
+    // internal path with its query (validated by safeNext in route-access).
+    const target = siteHref(redirectTo, request.nextUrl.origin, "proxy");
     const redirect = NextResponse.redirect(target);
     // Keep any refreshed session cookies on the redirect.
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));

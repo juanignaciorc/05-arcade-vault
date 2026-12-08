@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth";
+import { siteHref } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 // Types sent by our email templates (references/supabase-auth-setup.md).
@@ -19,8 +20,11 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const next = safeNext(searchParams.get("next"));
 
+  // SITE_URL, not the Host header (lib/site-url.ts).
   const to = (path: string) =>
-    NextResponse.redirect(new URL(path, request.nextUrl.origin));
+    NextResponse.redirect(
+      siteHref(path, request.nextUrl.origin, "auth/confirm"),
+    );
 
   if (!tokenHash || !type || !ACCEPTED.includes(type)) {
     return to("/auth?error=link");

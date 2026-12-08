@@ -14,6 +14,7 @@ import {
   type AuthResult,
 } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 // All actions return fixed Spanish messages (lib/auth.ts) and log only error
@@ -51,6 +52,9 @@ export async function signIn(
   const allowed = await withinLimits(
     rateLimit("sign_in_ip", ip),
     rateLimit("sign_in_ip_email", `${ip}|${email}`),
+    // Per account, whatever the IP: a spoofed or rotated IP cannot brute-force
+    // one email past this bucket.
+    rateLimit("sign_in_email", email),
   );
   if (!allowed) return { ok: false, error: AUTH_ERRORS.rateLimit };
 
@@ -75,13 +79,6 @@ export async function signIn(
   // The Nav of every cached route must show the new session.
   revalidatePath("/", "layout");
   redirect(next);
-}
-
-/** SITE_URL without a trailing slash, or null (logged) when it is missing. */
-function siteUrl(action: string): string | null {
-  const url = process.env.SITE_URL?.replace(/\/+$/, "");
-  if (!url) console.error(`${action}: missing env var SITE_URL`);
-  return url || null;
 }
 
 /**

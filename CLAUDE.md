@@ -93,8 +93,8 @@ Copy `.env.example` to `.env.local`:
 
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — public by design; data is protected by RLS. Never use the `service_role` key.
 - `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` — contact form (server-only).
-- `SITE_URL` — base URL without trailing slash (server-only, e.g. `http://localhost:3000`); builds the auth links (email confirmation, recovery, OAuth `redirectTo`). Must match Supabase's Redirect URLs.
-- `RATE_LIMIT_SECRET` — server-only HMAC secret for the per-player rate limits (SPEC 19). Missing → the limiter fails open and logs an error. The player's IP is read from `x-forwarded-for` (first value) or `x-real-ip`: the host must set them (Vercel or a reverse proxy), otherwise every request shares the `"unknown"` bucket.
+- `SITE_URL` — base URL without trailing slash (server-only, e.g. `http://localhost:3000`); builds the auth links (email confirmation, recovery, OAuth `redirectTo`) and the redirects of `/auth/confirm`, `/auth/callback` and the proxy (`lib/site-url.ts`), never the request's `Host`. Must match Supabase's Redirect URLs.
+- `RATE_LIMIT_SECRET` — server-only HMAC secret for the per-player rate limits (SPEC 19). Missing → the limiter fails open and logs an error. The player's IP is read from `x-forwarded-for` (first value) or `x-real-ip`: the host must set them (Vercel or a reverse proxy) and **overwrite** `x-forwarded-for`, not append to it (otherwise the per-IP buckets can be spoofed; `sign_in_email` still caps each account), or every request shares the `"unknown"` bucket.
 
 Supabase clients read env vars inside the function, never at module level, so `npm run build` works without them.
 
