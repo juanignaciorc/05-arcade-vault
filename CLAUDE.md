@@ -9,7 +9,7 @@ Arcade Vault — a platform for playing games online and competing for the highe
 Implemented so far (see `specs/01`–`16`; SPEC 13 — installable PWA — is still `Draft`; SPEC 17 — skins for TETRIS, BLOCK BUSTER and SNAKE — is `Approved` and implemented on its branch, pending review; SPEC 18 — real authentication — is `Approved` and implemented on its branch, pending review):
 
 - Visual screens from the reference templates (`references/templates/`): home landing, library, game detail, player, hall of fame, about/contact, auth.
-- Real authentication (SPEC 18) with Supabase Auth: sign-up with alias + email + password (email confirmation required), login with password or Google/GitHub (OAuth PKCE), password recovery, sign-out. The Nav shows the alias + `SALIR`. No route requires a session: playing and rankings stay public; scores saved with a session also store `user_id`. Dashboard setup (providers, SMTP, templates, redirect URLs) is manual: `references/supabase-auth-setup.md`.
+- Real authentication (SPEC 18) with Supabase Auth: sign-up with alias + email + password (email confirmation required), login with password or Google/GitHub (OAuth PKCE), password recovery, sign-out. The Nav shows the alias + `SALIR`. Playing (`/games/*/play`) requires a session (proxy redirect to `/auth?next=…`); catalog, detail and rankings stay public. Scores saved with a session also store `user_id`. Dashboard setup (providers, SMTP, templates, redirect URLs) is manual: `references/supabase-auth-setup.md`.
 - Game catalog and leaderboard read from Supabase.
 - Eight real, playable games with saved scores (details and how to add more in `references/implemented-games.md`):
 
@@ -104,7 +104,7 @@ Supabase clients read env vars inside the function, never at module level, so `n
 
 - `/` home landing · `/games` library (category filter) · `/games/[id]` detail + leaderboard · `/games/[id]/play` player · `/hall-of-fame` · `/about` (contact form → `app/about/actions.ts`, Resend, honeypot field) · `/auth` (login / sign-up / forgot views; `?next=` internal path validated by `safeNext`, `?error=link|oauth`, `?mode=forgot`) · `/auth/confirm` (route handler: email links → `verifyOtp`) · `/auth/callback` (route handler: OAuth code → session) · `/auth/reset` (new password, needs the recovery session) · `not-found.tsx`.
 - Auth Server Actions live in `app/auth/actions.ts` (`signIn`, `signUp`, `signInWithOAuth`, `requestPasswordReset`, `updatePassword`, `signOut`). Like `saveScore`, they return only fixed Spanish messages (`lib/auth.ts`), never raw Supabase errors.
-- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts` `updateSession`: refreshes the Supabase session cookies on every page request (`getClaims()`) and applies the route table in `lib/route-access.ts`: `GUEST_ONLY_ROUTES` (`/auth`, exact — `/auth/reset`, `/auth/confirm`, `/auth/callback` must stay reachable with a session) redirect to `next`/`/games` when signed in; `PROTECTED_ROUTES` (empty for now; `"/path"` exact, `"/path/*"` subtree) redirect to `/auth?next=…` when not. Optimistic UX only: RLS and the Server Actions remain the real checks. To require a session on a new page, add it to `PROTECTED_ROUTES`.
+- `proxy.ts` (Next 16's renamed middleware) → `lib/supabase/proxy.ts` `updateSession`: refreshes the Supabase session cookies on every page request (`getClaims()`) and applies the route table in `lib/route-access.ts`: `GUEST_ONLY_ROUTES` (`/auth`, exact — `/auth/reset`, `/auth/confirm`, `/auth/callback` must stay reachable with a session) redirect to `next`/`/games` when signed in; `PROTECTED_ROUTES` (`"/games/*/play"`; `"/path"` exact, trailing `"/path/*"` subtree, a `*` segment elsewhere = exactly one segment) redirect to `/auth?next=…` when not. Optimistic UX only: RLS and the Server Actions remain the real checks. To require a session on a new page, add it to `PROTECTED_ROUTES`.
 - `/games/[id]` pages use `generateStaticParams` from the catalog.
 
 ### Data layer (`lib/`)
@@ -129,7 +129,7 @@ Supabase clients read env vars inside the function, never at module level, so `n
 
 ### Saving scores
 
-`saveScore` in `app/games/[id]/play/actions.ts` validates initials/score/game (same rules are enforced again in the DB), then inserts: with a session, via the cookie-bound `server.ts` client with `user_id` from `getClaims()` (RLS checks it; it never comes from the browser); without one, via the public client. Then `updateTag("scores:<id>")` + `updateTag("scores")`. It only returns fixed Spanish player-facing error messages, never raw DB errors.
+`saveScore` in `app/games/[id]/play/actions.ts` validates initials/score/game (same rules are enforced again in the DB), requires a session (no session → `INICIA SESIÓN PARA GUARDAR TU PUNTUACIÓN`, nothing inserted), then inserts via the cookie-bound `server.ts` client with `user_id` from `getClaims()` (RLS checks it; it never comes from the browser). Then `updateTag("scores:<id>")` + `updateTag("scores")`. It only returns fixed Spanish player-facing error messages, never raw DB errors.
 
 ### Real games (pattern from SPEC 05, used by every game)
 

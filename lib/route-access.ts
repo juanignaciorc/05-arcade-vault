@@ -5,8 +5,9 @@
 // boundary: data is still protected by RLS and every Server Action re-checks the
 // session itself.
 //
-// Patterns: "/path" matches that exact path; "/path/*" matches the path and
-// everything below it.
+// Patterns: "/path" matches that exact path; "/path/*" (trailing) matches the
+// path and everything below it; a "*" segment elsewhere matches exactly one
+// segment ("/games/*/play" matches "/games/snake/play", not "/games/play").
 
 import { DEFAULT_NEXT, safeNext } from "@/lib/auth";
 
@@ -17,17 +18,38 @@ export const GUEST_ONLY_ROUTES: readonly string[] = [
   "/auth",
 ];
 
-/** Require a session: without one, go to /auth?next=<this page>. None yet. */
-export const PROTECTED_ROUTES: readonly string[] = [];
+/** Require a session: without one, go to /auth?next=<this page>. */
+export const PROTECTED_ROUTES: readonly string[] = [
+  // Only registered players can play. Catalog, detail + leaderboard and the
+  // Hall of Fame stay public.
+  "/games/*/play",
+];
 
 const LOGIN_PATH = "/auth";
 
+function segmentsMatch(path: string[], pattern: string[]): boolean {
+  return (
+    path.length === pattern.length &&
+    pattern.every((seg, i) => seg === "*" || seg === path[i])
+  );
+}
+
 export function matchesRoute(pathname: string, pattern: string): boolean {
+  // Ignore a trailing slash on the request ("/games/snake/play/").
+  const path =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  const pathSegs = path.split("/");
+
   if (pattern.endsWith("/*")) {
-    const base = pattern.slice(0, -2);
-    return pathname === base || pathname.startsWith(`${base}/`);
+    const baseSegs = pattern.slice(0, -2).split("/");
+    return (
+      pathSegs.length >= baseSegs.length &&
+      segmentsMatch(pathSegs.slice(0, baseSegs.length), baseSegs)
+    );
   }
-  return pathname === pattern;
+  return segmentsMatch(pathSegs, pattern.split("/"));
 }
 
 function matchesAny(pathname: string, patterns: readonly string[]): boolean {
