@@ -29,7 +29,7 @@ El alcance es grande (email/contraseña + OAuth + recuperación + `user_id` en s
 - **Redirección a la página de origen**: el link `Iniciar Sesión` lleva `?next=<ruta actual>`. Tras el login con contraseña, OAuth o confirmación de email, se vuelve a `next`. `next` solo se acepta si es una ruta interna (empieza con `/` y no con `//`); si no, se usa `/games`. `JUGAR COMO INVITADO` también respeta `next`.
 - **`/auth` con sesión** redirige a `next` o, si no hay, a `/games`.
 - **`proxy.ts`** en la raíz: refresca la sesión de Supabase en cada request (cookies) y aplica la redirección de `/auth` con sesión.
-- **Contraseña**: mínimo 8 caracteres, sin reglas de composición. Se valida en el formulario y en la Server Action, y se fija el mismo mínimo en el dashboard.
+- **Contraseña**: mínimo 8 caracteres, con al menos una minúscula, una mayúscula, un dígito y un símbolo (los mismos conjuntos ASCII que Supabase). Se valida en el formulario y en la Server Action, y el dashboard tiene el mismo mínimo y la regla "Lowercase, uppercase letters, digits and symbols". _(Cambio del 2026-12-07, checklist de seguridad; antes era sin reglas de composición.)_
 - **Emails de auth** (confirmación y recuperación) enviados por el **SMTP de Resend** configurado en Supabase. Plantillas en español con el enlace a `/auth/confirm`.
 - **Puntuaciones con `user_id`**: columna nueva `scores.user_id` (nullable, `ON DELETE SET NULL`). `saveScore` la completa si hay sesión. Las 3 iniciales se piden **igual que hoy**, sin prellenado. El leaderboard, el Salón de la Fama y las vistas no cambian.
 - **Mensajes de error fijos en español**: nunca se muestra un error crudo de Supabase, igual que en `saveScore`.
@@ -97,21 +97,22 @@ export type AuthResult = { ok: true; notice?: string } | { ok: false; error: str
 
 ### Mensajes fijos (`AUTH_ERRORS` y avisos)
 
-| Caso                                                    | Mensaje                                                          |
-| ------------------------------------------------------- | ---------------------------------------------------------------- |
-| Alias que no cumple la regex                            | `ALIAS: 3 A 16 CARACTERES, MINÚSCULAS, NÚMEROS O _`              |
-| Alias ocupado                                           | `ESE ALIAS YA ESTÁ EN USO`                                       |
-| Email inválido                                          | `EMAIL INVÁLIDO`                                                 |
-| Contraseña corta (también `weak_password`)              | `LA CONTRASEÑA DEBE TENER AL MENOS 8 CARACTERES`                 |
-| `invalid_credentials`                                   | `EMAIL O CONTRASEÑA INCORRECTOS`                                 |
-| `email_not_confirmed`                                   | `CONFIRMA TU EMAIL ANTES DE ENTRAR`                              |
-| `over_email_send_rate_limit`, `over_request_rate_limit` | `DEMASIADOS INTENTOS. ESPERA UN MINUTO`                          |
-| Enlace de confirmación/recuperación inválido o vencido  | `EL ENLACE NO ES VÁLIDO O YA VENCIÓ`                             |
-| OAuth cancelado o fallido                               | `NO SE PUDO ENTRAR CON GOOGLE/GITHUB`                            |
-| Cualquier otro error                                    | `NO SE PUDO CONECTAR. INTÉNTALO DE NUEVO`                        |
-| Aviso tras registrarse (también si el email ya existía) | `REVISA TU CORREO: TE ENVIAMOS UN ENLACE PARA ACTIVAR LA CUENTA` |
-| Aviso tras pedir la recuperación (exista o no el email) | `SI EL EMAIL ESTÁ REGISTRADO, TE ENVIAMOS UN ENLACE`             |
-| Aviso tras fijar la nueva contraseña                    | `CONTRASEÑA ACTUALIZADA`                                         |
+| Caso                                                                            | Mensaje                                                          |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Alias que no cumple la regex                                                    | `ALIAS: 3 A 16 CARACTERES, MINÚSCULAS, NÚMEROS O _`              |
+| Alias ocupado                                                                   | `ESE ALIAS YA ESTÁ EN USO`                                       |
+| Email inválido                                                                  | `EMAIL INVÁLIDO`                                                 |
+| Contraseña corta                                                                | `LA CONTRASEÑA DEBE TENER AL MENOS 8 CARACTERES`                 |
+| Contraseña sin mayúscula, minúscula, número o símbolo (también `weak_password`) | `LA CONTRASEÑA NECESITA MAYÚSCULA, MINÚSCULA, NÚMERO Y SÍMBOLO`  |
+| `invalid_credentials`                                                           | `EMAIL O CONTRASEÑA INCORRECTOS`                                 |
+| `email_not_confirmed`                                                           | `CONFIRMA TU EMAIL ANTES DE ENTRAR`                              |
+| `over_email_send_rate_limit`, `over_request_rate_limit`                         | `DEMASIADOS INTENTOS. ESPERA UN MINUTO`                          |
+| Enlace de confirmación/recuperación inválido o vencido                          | `EL ENLACE NO ES VÁLIDO O YA VENCIÓ`                             |
+| OAuth cancelado o fallido                                                       | `NO SE PUDO ENTRAR CON GOOGLE/GITHUB`                            |
+| Cualquier otro error                                                            | `NO SE PUDO CONECTAR. INTÉNTALO DE NUEVO`                        |
+| Aviso tras registrarse (también si el email ya existía)                         | `REVISA TU CORREO: TE ENVIAMOS UN ENLACE PARA ACTIVAR LA CUENTA` |
+| Aviso tras pedir la recuperación (exista o no el email)                         | `SI EL EMAIL ESTÁ REGISTRADO, TE ENVIAMOS UN ENLACE`             |
+| Aviso tras fijar la nueva contraseña                                            | `CONTRASEÑA ACTUALIZADA`                                         |
 
 Los errores de `verifyOtp` y `exchangeCodeForSession` llegan a `/auth` como `?error=link` o `?error=oauth` y el formulario los muestra con el mensaje de la tabla.
 
@@ -187,6 +188,7 @@ Cada paso pasa por `npm run lint`, y la UI se verifica en el navegador (capturas
 - [ ] Tras confirmar, `profiles` tiene una fila con `alias = 'test_px'` para ese usuario.
 - [ ] Registrarse con un alias ya usado muestra `ESE ALIAS YA ESTÁ EN USO` y no envía email.
 - [ ] Registrarse con una contraseña de 7 caracteres muestra `LA CONTRASEÑA DEBE TENER AL MENOS 8 CARACTERES` sin llamar a Supabase.
+- [ ] Registrarse con `abcdefgh1` (sin mayúscula ni símbolo) muestra `LA CONTRASEÑA NECESITA MAYÚSCULA, MINÚSCULA, NÚMERO Y SÍMBOLO` sin llamar a Supabase.
 - [ ] Entrar con la contraseña incorrecta muestra `EMAIL O CONTRASEÑA INCORRECTOS`; con la correcta, el Nav muestra el alias y `SALIR`.
 - [ ] Entrar con un usuario sin confirmar muestra `CONFIRMA TU EMAIL ANTES DE ENTRAR`.
 - [ ] Los botones `◆ GOOGLE` y `▣ GITHUB` completan el login y vuelven a `next`. El usuario nuevo recibe un alias autogenerado que cumple `^[a-z0-9_]{3,16}$`.
@@ -227,7 +229,7 @@ Cada paso pasa por `npm run lint`, y la UI se verifica en el navegador (capturas
 - **No:** rutas protegidas. Todo sigue público, como pidió el usuario; la sesión solo agrega identidad.
 - **Yes:** `next` validado (empieza con `/` y no con `//`). Evita las redirecciones abiertas.
 - **Yes:** `SITE_URL` como variable solo de servidor. Es más confiable que derivar el origen de los headers detrás de un proxy, y coincide con la lista de Redirect URLs del dashboard.
-- **Yes:** contraseña mínima de 8 sin reglas de composición. Es el equilibrio que eligió el usuario.
+- **Yes:** contraseña mínima de 8 con minúscula, mayúscula, dígito y símbolo. Al principio se eligió sin reglas de composición; el usuario la endureció el 2026-12-07 al aplicar la checklist de seguridad.
 - **Yes:** `Nav` pasa a Server Component que lee el perfil y delega en un cliente. `getCurrentProfile` no usa `'use cache'` porque depende de las cookies; el `Suspense` de `app/layout.tsx` ya existe.
 - **No:** prellenar las iniciales, perfil, borrar cuenta, más proveedores, MFA y CAPTCHA. Cada uno va en su propia spec.
 
