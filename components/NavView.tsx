@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/auth/actions";
 
-type Section = "inicio" | "biblioteca" | "salon" | "about" | "auth";
+type Section = "inicio" | "biblioteca" | "salon" | "about" | "donar" | "auth";
 
 function sectionOf(pathname: string | null): Section | null {
   if (pathname === null) return null;
@@ -14,6 +14,7 @@ function sectionOf(pathname: string | null): Section | null {
     return "biblioteca";
   if (pathname.startsWith("/hall-of-fame")) return "salon";
   if (pathname.startsWith("/about")) return "about";
+  if (pathname === "/donar" || pathname.startsWith("/donar/")) return "donar";
   if (pathname.startsWith("/auth")) return "auth";
   return null;
 }
@@ -91,6 +92,15 @@ export function NavView({
           </Link>
         </div>
         <div className="spacer"></div>
+        {/* SPEC 21: donations (Mercado Pago Checkout Pro). */}
+        <Link
+          href="/donar"
+          className={"btn yellow nav-donate " + cls("donar")}
+          aria-current={section === "donar" ? "page" : undefined}
+          onClick={close}
+        >
+          DONAR
+        </Link>
         <div className="coin-counter">
           <span className="coin"></span>
           <span>CRÉDITOS · 03</span>
@@ -139,6 +149,13 @@ export function NavView({
         </Link>
         <Link href="/about" className={cls("about")} onClick={close}>
           Acerca de
+        </Link>
+        <Link
+          href="/donar"
+          className={"nav-donate-mobile " + cls("donar")}
+          onClick={close}
+        >
+          Donar
         </Link>
         {alias ? (
           <div className="nav-session-mobile">
