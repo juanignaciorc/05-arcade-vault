@@ -72,7 +72,7 @@ Each agent's full behavior, rules and limits are in its definition file; read it
 ## Hooks and tooling
 
 - `.claude/settings.json` registers a `PostToolUse` hook (`Write|Edit`) that runs `.claude/hooks/format-lint.mjs` on the touched file: ESLint `--fix` (+ `no-trailing-spaces`) for JS/TS, trailing-whitespace cleanup for CSS, then Prettier (`.prettierrc.json`, `.prettierignore`). ESLint/Prettier errors are sent back as hook feedback — fix them, don't bypass.
-- `.mcp.json` configures the Supabase MCP server for project `vhppaupcvsmnxayomhxg`. Schema changes go through migration files in `supabase/migrations/` (never hand-edit the remote DB without a migration), then `npm run db:types`.
+- `.mcp.json` configures the Supabase MCP server for project `vhppaupcvsmnxayomhxg` — the **dev** project, the only one Claude may access. Production is a separate Supabase project that a human manages by hand (migrations with `supabase db push --db-url` from their own terminal, dashboard config, env vars in the hosting); never link, push to, or ask for credentials of prod. Runbook: `references/production-deploy.md`. `.claude/settings.json` denies `supabase link`, `supabase db push` and `--db-url`. Every change to the dev database goes through a migration — see "Changing the database" below.
 
 ## Stack notes (non-default configuration to be aware of)
 
@@ -126,6 +126,18 @@ Supabase clients read env vars inside the function, never at module level, so `n
 - Views `leaderboard` (rank per game; tie → oldest score wins) and `game_stats` (best, count).
 - RLS: public read of `games`/`scores`; `scores` read is granted **per column, without `user_id`** (never `select *` on `scores`). Insert only into games with `accepts_scores = true`, and `user_id` must be null or `auth.uid()`. Insertable: `game_id, initials, score` (+ `user_id` for `authenticated`). `profiles`: each user reads only their own row.
 - Making a game score-enabled = a migration that sets `accepts_scores = true`.
+
+### Changing the database (dev → prod)
+
+**Every** change to the dev database is a migration file, so a human can later replay the same files on prod (`references/production-deploy.md`, phase 2). This covers schema (tables, columns, constraints, indexes), RLS/policies, grants, functions, triggers, views, extensions, and reference data that prod also needs (catalog rows in `games`, flags such as `accepts_scores`).
+
+1. Write `supabase/migrations/<UTC yyyymmddhhmmss>_<english_snake_slug>.sql`: header comment explaining why, idempotent where possible (`if not exists`, `create or replace`, `on conflict`), and safe on a fresh prod database (no dependence on dev-only rows, ids or users).
+2. Apply it to dev with `mcp__supabase__apply_migration` (same `name` as the slug, `query` = the file's exact contents).
+3. `mcp__supabase__list_migrations`: the MCP stamps its own version. If it differs from the file's timestamp, rename the local file to `<version>_<name>.sql`, so repo and dev history stay identical (prod's `db push` relies on that).
+4. `npm run db:types` if the schema changed; `mcp__supabase__get_advisors` (security) for new warnings.
+5. Commit the migration with the code that needs it.
+
+Never: `mcp__supabase__execute_sql` that writes (DDL or DML), SQL Editor changes, Table Editor edits, or editing/deleting a migration that is already applied — fix forward with a new one. `execute_sql` is for read-only checks. The only exception is throwaway test data created by using the app in dev (test scores, test users): it must **not** become a migration (it would run on prod); delete it only with the user's explicit permission. Auth/dashboard settings can't be migrated: document them in `references/supabase-auth-setup.md` and apply them by hand on both projects.
 
 ### Saving scores
 

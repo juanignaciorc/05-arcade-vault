@@ -41,7 +41,7 @@ No pongas puntuaciones de ejemplo en la migración: serían datos falsos en la t
 
 ## Aplicar y regenerar
 
-1. `npx supabase db push`, y luego `npx supabase migration list --remote` debe mostrarla aplicada. `db push` escribe en la base **remota** del proyecto: confirma con el usuario antes de ejecutarlo si no lo autorizó ya en este paso.
+1. Aplícala en dev con `mcp__supabase__apply_migration` (mismo `name` que el slug del archivo, `query` = el contenido exacto del archivo). Luego `mcp__supabase__list_migrations`: si la versión registrada difiere del timestamp del archivo, renombra el archivo local a `<version>_<name>.sql` para que repo y dev queden idénticos (prod se actualiza después con esos mismos archivos; ver `CLAUDE.md` → "Changing the database"). Escribe en la base **remota** de dev: confirma con el usuario antes si no lo autorizó ya en este paso. Nunca `supabase db push` (está denegado) ni `execute_sql` que escriba.
 2. `npm run db:types`. Si solo cambiaron datos, el diff debe salir vacío. Si sale con cambios, revisa qué cambió en el esquema.
 3. `get_advisors` (security) del MCP de Supabase: sin alertas nuevas sobre `games`, `scores`, `leaderboard` ni `game_stats`.
 4. Comprobación: `select id, accepts_scores from games order by sort_order` (con `execute_sql`, o desde la consola SQL).
@@ -63,4 +63,4 @@ Las puntuaciones se invalidan solas: `saveScore` llama a `updateTag("scores:<id>
 - [ ] Con la red cortada, el error sale en rojo y se puede reintentar.
 - [ ] Un juego simulado sigue en `MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA`.
 
-Las puntuaciones de prueba quedan en la base real. Pregunta al usuario si quiere borrarlas al terminar: la app no puede borrarlas, así que se borran con `execute_sql` y solo con su permiso explícito.
+Las puntuaciones de prueba quedan en la base real. Pregunta al usuario si quiere borrarlas al terminar: la app no puede borrarlas, así que se borran con `execute_sql` y solo con su permiso explícito. Es la única escritura permitida fuera de una migración: son datos de prueba de dev y no deben llegar a prod.
