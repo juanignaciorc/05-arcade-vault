@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { activateAccount } from "@/app/auth/actions";
-import { AUTH_ERRORS, type AuthResult } from "@/lib/auth";
+import { AUTH_ERRORS, AUTH_NOTICES, type AuthResult } from "@/lib/auth";
 
 type ActivateAccountFormProps = {
   tokenHash: string | null;
   type: string | null;
+  /**
+   * Set by /auth/confirm when Supabase already verified the email (default
+   * templates, `?code=`): "active" = session opened, "confirmed" = account
+   * active but signed out (link opened in another browser).
+   */
+  status: string | null;
   /** Validated internal path to continue to once the account is active. */
   next: string;
 };
@@ -20,6 +26,7 @@ type ActivateAccountFormProps = {
 export default function ActivateAccountForm({
   tokenHash,
   type,
+  status,
   next,
 }: ActivateAccountFormProps) {
   const [state, action, pending] = useActionState(
@@ -27,11 +34,28 @@ export default function ActivateAccountForm({
     null as AuthResult | null,
   );
 
-  if (state?.ok) {
+  if (status === "confirmed") {
     return (
       <div className="auth-sent slide-in">
         <p className="auth-notice" role="status">
-          {state.notice}
+          {AUTH_NOTICES.activatedSignIn}
+        </p>
+        <Link
+          href={`/auth?next=${encodeURIComponent(next)}`}
+          className="btn lg"
+          style={{ width: "100%" }}
+        >
+          INICIAR SESIÓN
+        </Link>
+      </div>
+    );
+  }
+
+  if (state?.ok || status === "active") {
+    return (
+      <div className="auth-sent slide-in">
+        <p className="auth-notice" role="status">
+          {state?.ok ? state.notice : AUTH_NOTICES.activated}
         </p>
         <Link href={next} className="btn lg" style={{ width: "100%" }}>
           EMPEZAR A JUGAR
