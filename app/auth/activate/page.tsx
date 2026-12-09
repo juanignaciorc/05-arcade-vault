@@ -23,6 +23,7 @@ async function ActivateGate({
     <ActivateAccountForm
       tokenHash={param(query.token_hash)}
       type={param(query.type)}
+      status={param(query.status)}
       next={safeNext(param(query.next))}
     />
   );

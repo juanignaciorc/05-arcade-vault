@@ -63,6 +63,7 @@ export const AUTH_NOTICES = {
   resetSent: "SI EL EMAIL ESTÁ REGISTRADO, TE ENVIAMOS UN ENLACE",
   passwordUpdated: "CONTRASEÑA ACTUALIZADA",
   activated: "¡CUENTA ACTIVADA! YA PUEDES JUGAR",
+  activatedSignIn: "¡CUENTA ACTIVADA! INICIA SESIÓN PARA JUGAR",
 } as const;
 
 /** Values of the `?error=` query param that route handlers send back to /auth. */
