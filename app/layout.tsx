@@ -12,9 +12,29 @@ import "./globals.css";
 const GOOGLE_FONTS_HREF =
   "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap";
 
+const DESCRIPTION = "Juega online y compite por la puntuación más alta.";
+
+// metadataBase makes the og:image URL (app/opengraph-image.tsx) absolute, which
+// link previews require. SITE_URL is read at build time; without it Next falls
+// back to the Vercel production URL / localhost.
+const SITE_URL = process.env.SITE_URL?.replace(/\/+$/, "");
+
 export const metadata: Metadata = {
+  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
   title: "Arcade Vault",
-  description: "Juega online y compite por la puntuación más alta.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Arcade Vault",
+    title: "Arcade Vault",
+    description: DESCRIPTION,
+    locale: "es_AR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Arcade Vault",
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
