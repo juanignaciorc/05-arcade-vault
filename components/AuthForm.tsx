@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import {
   requestPasswordReset,
@@ -48,7 +47,6 @@ function invalid(state: AuthResult | null, name: AuthField): true | undefined {
 }
 
 export default function AuthForm({ next, errorParam, mode }: AuthFormProps) {
-  const router = useRouter();
   const [view, setView] = useState<View>(mode === "forgot" ? "forgot" : "in");
   const [notice, setNotice] = useState("");
   // Controlled so they survive a failed attempt. Passwords stay uncontrolled:
@@ -300,16 +298,6 @@ export default function AuthForm({ next, errorParam, mode }: AuthFormProps) {
             )}
           </>
         )}
-
-        <button
-          type="button"
-          className="btn ghost"
-          style={{ width: "100%", marginTop: 10 }}
-          onClick={() => router.push(next)}
-          disabled={pending}
-        >
-          JUGAR COMO INVITADO
-        </button>
 
         {(view === "in" || view === "up") && (
           <>
