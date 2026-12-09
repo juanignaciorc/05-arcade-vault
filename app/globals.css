@@ -802,20 +802,38 @@ a {
 }
 
 .cover-snake {
-  background: linear-gradient(135deg, #003a2a, #0a0a18);
+  /* Faint playfield grid: one cell = 6% × 8% (square on the 4:3 cover). */
+  background:
+    linear-gradient(rgba(0, 255, 136, 0.07) 1px, transparent 1px) 0 0 / 6% 8%,
+    linear-gradient(90deg, rgba(0, 255, 136, 0.07) 1px, transparent 1px) 0 0 /
+      6% 8%,
+    linear-gradient(135deg, #003a2a, #0a0a18);
 }
+/* Every size and position is a percentage, so the drawing scales with the
+   card (library grid, mini cards, detail) instead of using fixed pixels.
+   background-position % = offset / (100% - size). */
 .cover-snake::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(circle at 70% 50%, var(--magenta) 0 6px, transparent 7px),
-    linear-gradient(90deg, var(--green) 0 40px, transparent 40px) 20% 50% /
-      200px 12px no-repeat,
-    linear-gradient(90deg, var(--green) 0 12px, transparent 12px)
-      calc(20% + 40px) calc(50% - 12px) / 12px 12px no-repeat,
-    linear-gradient(90deg, var(--green) 0 12px, transparent 12px)
-      calc(20% + 28px) calc(50% - 12px) / 12px 12px no-repeat;
+  background:
+    /* eye */
+    radial-gradient(circle closest-side, #0a0a18 0 60%, transparent 70%) 67.3%
+      54.5% / 2% 2.67% no-repeat,
+    /* head */ linear-gradient(#7dffc4, #7dffc4) 66.7% 56.7% / 7% 10% no-repeat,
+    /* body: 7 segments, left to right */
+    repeating-linear-gradient(
+        90deg,
+        var(--green) 0 12%,
+        transparent 12% 14.2857%
+      )
+      34.5% 56.5% / 42% 8% no-repeat,
+    /* tail: 4 segments, rising from the body */
+    repeating-linear-gradient(180deg, var(--green) 0 21%, transparent 21% 25%)
+      21.3% 41.2% / 6% 32% no-repeat,
+    /* food */
+    radial-gradient(circle closest-side, var(--magenta) 0 80%, transparent 90%)
+      83% 56.5% / 6% 8% no-repeat;
   filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.6));
 }
 
@@ -2471,6 +2489,15 @@ a {
   line-height: 1.5;
   color: var(--ink);
   text-shadow: none;
+}
+/* Drawn heart inside pixel-font text (components/PixelHeart.tsx). */
+.pixel-heart {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.03em;
+  vertical-align: -0.05em;
+  fill: var(--magenta);
+  filter: drop-shadow(0 0 3px var(--magenta));
 }
 
 .about-divider {

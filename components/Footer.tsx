@@ -11,7 +11,8 @@ export default function Footer() {
         letterSpacing: "0.16em",
       }}
     >
-      © 2026 ARCADE VAULT · HECHO CON PIXELES Y NEÓN · v2.6.0
+      HECHO CON AMOR <span style={{ color: "var(--magenta)" }}>♥</span> BY
+      JUANCHI
     </footer>
   );
 }
