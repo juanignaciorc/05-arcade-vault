@@ -1,12 +1,15 @@
 # Configuración de Supabase Auth (SPEC 18)
 
-Checklist manual del dashboard de Supabase para el proyecto `vhppaupcvsmnxayomhxg`. Nada de esto vive en migraciones: se hace a mano, una vez por proyecto. Si se agrega un entorno nuevo (p. ej. un dominio de producción), se repasan las secciones 1 y 6.
+Checklist manual del dashboard de Supabase. Nada de esto vive en migraciones: se hace a mano, una vez **por proyecto**: dev (`vhppaupcvsmnxayomhxg`) y prod. Los valores de prod (Site URL, Redirect URLs, apps OAuth propias, SMTP) están en `references/production-deploy.md`, fase 3. Claude no tiene acceso a prod: ese proyecto lo configura una persona.
 
-URL de callback de Supabase (la usan Google y GitHub):
+URL de callback de Supabase (la usan Google y GitHub), una por proyecto:
 
 ```
-https://vhppaupcvsmnxayomhxg.supabase.co/auth/v1/callback
+https://<project-ref>.supabase.co/auth/v1/callback
 ```
+
+- dev: `https://vhppaupcvsmnxayomhxg.supabase.co/auth/v1/callback`
+- prod: `https://<prod-ref>.supabase.co/auth/v1/callback`
 
 ## 1. Variables de entorno
 
@@ -23,9 +26,9 @@ Sin barra final. En producción, el dominio público (`https://…`). La app arm
 **Authentication → URL Configuration**
 
 - [ ] **Site URL:** el dominio de producción (o `http://localhost:3000` mientras no haya uno).
-- [ ] **Redirect URLs:** agregar
-  - `http://localhost:3000/**`
-  - `https://<dominio-de-produccion>/**` (cuando exista)
+- [ ] **Redirect URLs:**
+  - dev: `http://localhost:3000/**`
+  - prod: solo `https://<dominio-de-produccion>/**` (sin localhost)
 
 Si una URL de redirección no está en esta lista, Supabase usa la Site URL en su lugar y los enlaces de los emails se rompen (pierden `/auth/confirm?next=…`).
 

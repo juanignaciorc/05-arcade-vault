@@ -7,9 +7,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-lint.mjs"
-            ],
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-lint.mjs"],
             "timeout": 60,
             "statusMessage": "Limpiando espacios y ejecutando ESLint y Prettier..."
           }
@@ -19,5 +17,17 @@
   },
   "enabledPlugins": {
     "security-guidance@anthropic-plugin-directory": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(*supabase link*)",
+      "Bash(*supabase db push*)",
+      "Bash(*--db-url*)",
+      "PowerShell(*supabase link*)",
+      "PowerShell(*supabase db push*)",
+      "PowerShell(*--db-url*)",
+      "Read(./.env.production*)",
+      "Edit(./.env.production*)"
+    ]
   }
 }
