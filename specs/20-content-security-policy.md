@@ -19,6 +19,8 @@ Una CSP no se improvisa en `next.config.ts`: Next inyecta scripts inline (necesi
 - Fuentes conocidas: `self`; `https://fonts.googleapis.com` (`style-src`); `https://fonts.gstatic.com` (`font-src`); `NEXT_PUBLIC_SUPABASE_URL` (`connect-src`, también `wss:` si se usa Realtime); `frame-ancestors 'none'`; `base-uri 'self'`; `form-action 'self'` más los orígenes que necesite el redirect de OAuth (verificar con el navegador); `object-src 'none'`.
 - Despliegue en dos fases: primero `Content-Security-Policy-Report-Only`, revisar violaciones en la consola recorriendo todas las rutas y los 8 juegos; después la cabecera efectiva.
 
+**Nota de SPEC 21 (donaciones, 2026-12-09):** `/donar` envía un formulario a la Server Action `createDonation`, que redirige a Mercado Pago Checkout Pro (`init_point`, dominio `mercadopago.com.ar`). Con JavaScript es una navegación del cliente; sin JavaScript es un 303. Al implementar esta spec, verificar si `form-action` necesita el origen de Mercado Pago (los navegadores aplican `form-action` también a los redirects de un envío de formulario). Recorrer también `/donar` (envío con un monto válido) y `/donar/gracias` en el criterio de violaciones. El sitio no carga scripts de Mercado Pago: no hace falta tocar `script-src` ni `frame-src`.
+
 **Out:** endpoint propio de `report-uri`/`report-to` (spec aparte si se quiere monitoreo), Trusted Types.
 
 ## Decisiones abiertas

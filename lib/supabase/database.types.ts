@@ -39,6 +39,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      donations: {
+        Row: {
+          amount_ars: number
+          approved_at: string | null
+          created_at: string
+          external_ref: string
+          id: string
+          mp_payment_id: number
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_ars: number
+          approved_at?: string | null
+          created_at?: string
+          external_ref: string
+          id?: string
+          mp_payment_id: number
+          status: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_ars?: number
+          approved_at?: string | null
+          created_at?: string
+          external_ref?: string
+          id?: string
+          mp_payment_id?: number
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       games: {
         Row: {
           accepts_scores: boolean
@@ -190,6 +227,18 @@ export type Database = {
           p_window_seconds: number
         }
         Returns: boolean
+      }
+      record_donation: {
+        Args: {
+          p_amount_ars: number
+          p_approved_at: string
+          p_external_ref: string
+          p_payment_id: number
+          p_secret: string
+          p_status: string
+          p_user_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

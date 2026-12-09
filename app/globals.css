@@ -378,8 +378,10 @@ a {
   width: 100%;
 }
 
-/* With four links, the desktop nav needs about 919px. */
-@media (max-width: 960px) {
+/* SPEC 21: the desktop bar (logo, four links, DONAR, session) needs ~1177px on
+   one line at its most compact (see the DONAR block below), so below 1181px the
+   hamburger panel takes over. */
+@media (max-width: 1180px) {
   .av-nav {
     padding: 12px 16px;
   }
@@ -3675,3 +3677,264 @@ body:has(.play-stage.has-pad) .av-bg::before {
     gap: 8px;
   }
 }
+
+/* ===== DONAR (SPEC 21) ===== */
+.donate {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 72px 24px 96px;
+}
+.donate-hero {
+  text-align: center;
+  margin-bottom: 36px;
+}
+.donate-hero .kicker {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  margin-bottom: 18px;
+}
+.donate-title {
+  font-family: var(--pixel);
+  font-size: clamp(20px, 5vw, 32px);
+  letter-spacing: 0.06em;
+  margin: 0;
+  color: var(--ink);
+  text-shadow: 0 0 14px rgba(245, 255, 0, 0.35);
+}
+.donate-sub {
+  max-width: 52ch;
+  margin: 22px auto 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink-dim);
+}
+
+/* Panel reuses the contact form frame (dashed inner border, shake). */
+.donate-panel {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 28px;
+  position: relative;
+}
+.donate-panel::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(0, 245, 255, 0.15);
+  pointer-events: none;
+}
+.donate-panel.shake {
+  animation: shake 0.4s;
+}
+
+/* Coin-op credit display: unlit "8" segments behind the lit amount. */
+.donate-readout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  background: #000;
+  border: 1px solid rgba(245, 255, 0, 0.35);
+  box-shadow: inset 0 0 24px rgba(245, 255, 0, 0.06);
+}
+.donate-readout-label,
+.donate-readout-unit {
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+.donate-readout-digits {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+  justify-items: end;
+  font-family: var(--pixel);
+  font-size: clamp(20px, 6vw, 32px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.donate-readout-digits > span {
+  grid-area: 1 / 1;
+}
+.donate-readout-digits .ghost {
+  color: rgba(245, 255, 0, 0.07);
+}
+.donate-readout-digits .value {
+  color: var(--yellow);
+  text-shadow: 0 0 10px rgba(245, 255, 0, 0.6);
+}
+
+.donate-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.donate-legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.donate-preset {
+  padding: 16px 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.donate-preset.on {
+  color: var(--yellow);
+  box-shadow:
+    0 0 14px rgba(245, 255, 0, 0.45),
+    inset 0 0 8px rgba(245, 255, 0, 0.3);
+}
+.donate-preset:focus-visible,
+.donate-submit:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.donate-custom input {
+  width: 100%;
+  color: var(--ink);
+}
+.donate-custom input::placeholder {
+  color: var(--ink-faint);
+}
+.donate-panel .auth-error {
+  margin: 0 0 14px;
+}
+.donate-submit {
+  width: 100%;
+  margin-top: 6px;
+}
+.donate-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.donate-note {
+  margin: 18px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+@media (max-width: 420px) {
+  .donate {
+    padding: 48px 16px 72px;
+  }
+  .donate-readout {
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .donate-readout-label {
+    display: none;
+  }
+  .donate-readout-digits {
+    font-size: 20px;
+  }
+  .donate-panel {
+    padding: 20px 16px;
+  }
+  .donate-preset {
+    font-size: 9px;
+  }
+  .donate-submit {
+    padding: 18px 12px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* /donar/gracias: same panel and readout, outcome in the title colour. */
+.donate-result {
+  text-align: center;
+}
+.donate-result-title {
+  margin: 8px 0 0;
+  font-family: var(--pixel);
+  font-size: clamp(16px, 4vw, 22px);
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.donate-result.approved .donate-result-title {
+  color: var(--yellow);
+  text-shadow: 0 0 12px rgba(245, 255, 0, 0.45);
+}
+.donate-result.pending .donate-result-title {
+  color: var(--cyan);
+}
+.donate-result.failed .donate-result-title {
+  color: var(--magenta);
+}
+.donate-result-text {
+  max-width: 46ch;
+  margin: 16px auto 24px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+/* ===== DONAR in the nav (SPEC 21) ===== */
+.av-nav .nav-donate {
+  flex: none;
+  padding: 9px 14px;
+  font-size: 9px;
+  color: var(--yellow);
+}
+.av-nav .nav-donate.active {
+  box-shadow:
+    0 0 14px rgba(245, 255, 0, 0.45),
+    inset 0 0 8px rgba(245, 255, 0, 0.3);
+}
+.av-mobile-panel a.nav-donate-mobile {
+  color: var(--yellow);
+}
+.av-mobile-panel a.nav-donate-mobile.active {
+  text-shadow: 0 0 8px rgba(245, 255, 0, 0.6);
+}
+/* Nav texts never wrap: when they do not fit, a breakpoint below kicks in. */
+.av-nav .logo-text,
+.av-nav .links a,
+.av-nav .coin-counter,
+.av-nav .nav-donate {
+  white-space: nowrap;
+}
+/* Measured natural widths: guest 1410px / 16-char alias 1480px with the
+   decorative CRÉDITOS counter; 1245px / 1315px without it. */
+@media (max-width: 1480px) {
+  .av-nav .coin-counter {
+    display: none;
+  }
+}
+/* 1181–1320px: tighter links and an ellipsised alias (full alias in its title)
+   bring both cases down to ~1177px. */
+@media (min-width: 1181px) and (max-width: 1320px) {
+  .av-nav .links {
+    margin-left: 12px;
+  }
+  .av-nav .links a {
+    padding: 10px 8px;
+  }
+  .av-nav .links a.active::after {
+    left: 8px;
+    right: 8px;
+  }
+  .av-nav .nav-player-alias {
+    max-width: 9ch;
+  }
+}
+@media (max-width: 1180px) {
+  .av-nav .nav-donate {
+    display: none;
+  }
+}
+

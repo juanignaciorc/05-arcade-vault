@@ -28,6 +28,8 @@ export const RATE_LIMITS = {
   reset_ip: { max: 3, windowSeconds: 60 * 60 },
   reset_email: { max: 3, windowSeconds: 60 * 60 },
   contact_ip: { max: 3, windowSeconds: 60 * 60 },
+  // SPEC 21: each attempt creates a Mercado Pago preference.
+  donation_ip: { max: 10, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, { max: number; windowSeconds: number }>;
 
 export type RateLimitBucket = keyof typeof RATE_LIMITS;
