@@ -10,7 +10,7 @@ export interface Highlight {
 }
 
 export const HIGHLIGHTS: Highlight[] = [
-  { icon: "HEART", text: "HECHO CON ❤️ PARA JUGADORES", color: "magenta" },
+  { icon: "HEART", text: "HECHO CON AMOR ♥ BY JUANCHI", color: "magenta" },
   {
     icon: "BROWSER",
     text: "JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR",
