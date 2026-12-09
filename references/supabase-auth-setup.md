@@ -122,5 +122,6 @@ Supabase vincula automáticamente una identidad OAuth a un usuario existente con
 ## Verificación rápida
 
 - [ ] Registrarse en `/auth` → llega el email desde el remitente de Resend, en español.
-- [ ] El enlace abre `…/auth/confirm?next=…&token_hash=…&type=email`.
+- [ ] El enlace abre `…/auth/confirm?next=…&token_hash=…&type=email`, que lleva a `/auth/activate`; al pulsar `ACTIVAR CUENTA` aparece `¡CUENTA ACTIVADA! YA PUEDES JUGAR` y la sesión queda iniciada.
+- [ ] `¿OLVIDASTE TU CONTRASEÑA?` → el enlace del email abre `/auth/reset?token_hash=…`; al pulsar `CONTINUAR` aparece el formulario de nueva contraseña.
 - [ ] `◆ GOOGLE` y `▣ GITHUB` abren la pantalla del proveedor y vuelven a la app.

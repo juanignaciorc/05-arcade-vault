@@ -17,13 +17,13 @@ El alcance es grande (email/contraseña + OAuth + recuperación + `user_id` en s
 
 **In:**
 
-- **Registro con email y contraseña** (tab `CREAR CUENTA`): alias + email + contraseña. Exige **confirmación de email**. Tras enviar el formulario se muestra la pantalla `REVISA TU CORREO`. El enlace del correo pasa por `/auth/confirm`, que crea la sesión.
+- **Registro con email y contraseña** (tab `CREAR CUENTA`): alias + email + contraseña. Exige **confirmación de email**. Tras enviar el formulario se muestra la pantalla `REVISA TU CORREO`. El enlace del correo pasa por `/auth/confirm` y abre `/auth/activate`, donde el botón `ACTIVAR CUENTA` confirma el email, crea la sesión y muestra `¡CUENTA ACTIVADA! YA PUEDES JUGAR`. (Corrección posterior: verificar en el GET hacía que los escáneres de correo y el prefetch consumieran el token antes del clic del jugador, que veía `EL ENLACE NO ES VÁLIDO O YA VENCIÓ` con la cuenta ya confirmada.)
 - **Login con email y contraseña** (tab `INICIAR SESIÓN`): email + contraseña. El campo `Usuario` del template desaparece de este tab, porque el login no acepta el alias.
 - **OAuth real con Google y GitHub**: los botones `◆ GOOGLE` y `▣ GITHUB` inician el flujo PKCE de Supabase y vuelven por `/auth/callback`.
 - **Alias** en una tabla nueva `public.profiles`, creada por un trigger al nacer cada usuario en `auth.users`:
   - Registro con contraseña: el alias que eligió el usuario.
   - OAuth: alias **autogenerado** a partir del nombre de usuario del proveedor o de la parte local del email, normalizado y con un sufijo numérico si ya existe.
-- **Recuperación de contraseña**: el link `¿OLVIDASTE TU CONTRASEÑA?` del tab `INICIAR SESIÓN` abre una vista que pide el email y envía el enlace. El enlace pasa por `/auth/confirm` (tipo `recovery`) y lleva a `/auth/reset`, donde se fija la nueva contraseña.
+- **Recuperación de contraseña**: el link `¿OLVIDASTE TU CONTRASEÑA?` del tab `INICIAR SESIÓN` abre una vista que pide el email y envía el enlace. El enlace pasa por `/auth/confirm` (tipo `recovery`) y lleva a `/auth/reset`, donde el botón `CONTINUAR` crea la sesión de recuperación y luego se fija la nueva contraseña (mismo motivo que la activación: el token se usa en el clic, no en el GET).
 - **Cierre de sesión**: botón `SALIR` en el Nav, con una Server Action.
 - **Nav con sesión**: el botón `Iniciar Sesión` se reemplaza por el alias (`neon-cyan`) y el botón `SALIR`, tanto en la barra como en el panel móvil. Sin menú desplegable.
 - **Redirección a la página de origen**: el link `Iniciar Sesión` lleva `?next=<ruta actual>`. Tras el login con contraseña, OAuth o confirmación de email, se vuelve a `next`. `next` solo se acepta si es una ruta interna (empieza con `/` y no con `//`); si no, se usa `/games`. `JUGAR COMO INVITADO` también respeta `next`.

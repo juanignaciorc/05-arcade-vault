@@ -1,5 +1,6 @@
 "use server";
 
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -204,7 +205,8 @@ export async function signInWithOAuth(
 
 /**
  * Sends the password recovery link. The link goes through /auth/confirm
- * (type=recovery), which creates a recovery session and opens /auth/reset.
+ * (type=recovery) to /auth/reset, whose button (verifyRecoveryLink) creates
+ * the recovery session.
  * Answers the same whether the email exists or not (no account enumeration);
  * only a rate limit or a real failure is reported.
  */
@@ -249,7 +251,7 @@ export async function requestPasswordReset(
 
 /**
  * Sets a new password for the current session (the recovery session created
- * by /auth/confirm). Fields: `password` and `confirm`.
+ * by verifyRecoveryLink). Fields: `password` and `confirm`.
  */
 export async function updatePassword(
   _prev: AuthResult | null,
@@ -310,4 +312,81 @@ export async function signOut(formData: FormData): Promise<void> {
   // with the session must not show the alias after signing out.
   revalidatePath("/", "layout");
   redirect(safeNext(formData.get("next")));
+}
+
+/**
+ * Uses the one-time token of an email link (SPEC 18) and creates the session
+ * (cookies). Called from a button's Server Action, never on the GET of the
+ * link: mail scanners and prefetch open links first and would use it up.
+ * A used or expired token → `expiredError`; anything else → generic.
+ */
+async function verifyEmailLink(
+  context: string,
+  formData: FormData,
+  types: readonly EmailOtpType[],
+  expiredError: string,
+): Promise<AuthResult> {
+  const tokenHash = field(formData, "token_hash");
+  const type = field(formData, "type") as EmailOtpType;
+  if (!tokenHash || !types.includes(type)) {
+    return { ok: false, error: expiredError };
+  }
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({
+      type,
+      token_hash: tokenHash,
+    });
+    if (error) {
+      console.error(
+        `${context}: verifyOtp failed (${error.code ?? error.status})`,
+      );
+      const expired = authErrorMessage(error.code).error === AUTH_ERRORS.link;
+      return { ok: false, error: expired ? expiredError : AUTH_ERRORS.generic };
+    }
+  } catch (e) {
+    console.error(
+      `${context}: unexpected error`,
+      e instanceof Error ? e.message : e,
+    );
+    return { ok: false, error: AUTH_ERRORS.generic };
+  }
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * Activates a new account from the confirmation link (/auth/activate). The
+ * message for a used token also covers "already activated": a scanner may
+ * have confirmed the account before the player clicked.
+ */
+export async function activateAccount(
+  _prev: AuthResult | null,
+  formData: FormData,
+): Promise<AuthResult> {
+  const result = await verifyEmailLink(
+    "activateAccount",
+    formData,
+    ["email", "signup"],
+    AUTH_ERRORS.activationLink,
+  );
+  return result.ok ? { ok: true, notice: AUTH_NOTICES.activated } : result;
+}
+
+/**
+ * Opens the recovery session from the password reset link (/auth/reset), so
+ * the page can show the new-password form.
+ */
+export async function verifyRecoveryLink(
+  _prev: AuthResult | null,
+  formData: FormData,
+): Promise<AuthResult> {
+  return verifyEmailLink(
+    "verifyRecoveryLink",
+    formData,
+    ["recovery"],
+    AUTH_ERRORS.link,
+  );
 }
