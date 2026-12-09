@@ -2490,6 +2490,15 @@ a {
   color: var(--ink);
   text-shadow: none;
 }
+/* Drawn heart inside pixel-font text (components/PixelHeart.tsx). */
+.pixel-heart {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.03em;
+  vertical-align: -0.05em;
+  fill: var(--magenta);
+  filter: drop-shadow(0 0 3px var(--magenta));
+}
 
 .about-divider {
   max-width: 1200px;
