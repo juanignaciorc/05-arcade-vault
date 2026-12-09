@@ -51,6 +51,8 @@ export const AUTH_ERRORS = {
   emailNotConfirmed: "CONFIRMA TU EMAIL ANTES DE ENTRAR",
   rateLimit: "DEMASIADOS INTENTOS. ESPERA UN MINUTO",
   link: "EL ENLACE NO ES VÁLIDO O YA VENCIÓ",
+  activationLink:
+    "ESTE ENLACE YA SE USÓ O VENCIÓ. SI YA ACTIVASTE TU CUENTA, INICIA SESIÓN",
   oauth: "NO SE PUDO ENTRAR CON GOOGLE/GITHUB",
   generic: "NO SE PUDO CONECTAR. INTÉNTALO DE NUEVO",
 } as const;
@@ -60,6 +62,7 @@ export const AUTH_NOTICES = {
   signUp: "REVISA TU CORREO: TE ENVIAMOS UN ENLACE PARA ACTIVAR LA CUENTA",
   resetSent: "SI EL EMAIL ESTÁ REGISTRADO, TE ENVIAMOS UN ENLACE",
   passwordUpdated: "CONTRASEÑA ACTUALIZADA",
+  activated: "¡CUENTA ACTIVADA! YA PUEDES JUGAR",
 } as const;
 
 /** Values of the `?error=` query param that route handlers send back to /auth. */
