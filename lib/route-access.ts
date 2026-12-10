@@ -19,11 +19,9 @@ export const GUEST_ONLY_ROUTES: readonly string[] = [
 ];
 
 /** Require a session: without one, go to /auth?next=<this page>. */
-export const PROTECTED_ROUTES: readonly string[] = [
-  // Only registered players can play. Catalog, detail + leaderboard and the
-  // Hall of Fame stay public.
-  "/games/*/play",
-];
+// Empty for now. Playing (/games/*/play) is public since SPEC 22: guests play,
+// and only saving a score needs an account (saveScore + RLS check it).
+export const PROTECTED_ROUTES: readonly string[] = [];
 
 const LOGIN_PATH = "/auth";
 
