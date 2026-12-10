@@ -70,7 +70,17 @@ const getTouchPrefServerSnapshot = (): TouchPref => "auto";
 // Chosen skin (SPEC 10): DEFAULT_SKIN on the server, localStorage on the client.
 const getSkinServerSnapshot = () => DEFAULT_SKIN;
 
-export default function GamePlayer({ game }: { game: Game }) {
+export type GamePlayerProps = {
+  game: Game;
+  /**
+   * SPEC 22: true = signed in, false = guest (can play, cannot save),
+   * null = not known yet (Suspense fallback; behaves as signed in, saveScore
+   * still rejects a guest).
+   */
+  signedIn: boolean | null;
+};
+
+export default function GamePlayer({ game, signedIn }: GamePlayerProps) {
   // Real game for this id, if any; otherwise the simulated match from SPEC 01.
   const entry = PLAYABLE_GAMES[game.id];
   const RealGame = entry?.component;
@@ -78,6 +88,10 @@ export default function GamePlayer({ game }: { game: Game }) {
   const initialStats = entry?.initialStats ?? NO_STATS;
   // Only real games whose catalog entry accepts scores can save them (SPEC 06).
   const canSave = isReal && game.acceptsScores;
+  // SPEC 22: guests play but cannot save. Unknown (null) behaves as signed in.
+  const isGuest = canSave && signedIn === false;
+  // After login/sign-up, come back to this game.
+  const authNext = encodeURIComponent(`/games/${game.id}/play`);
 
   const [progress, dispatch] = useReducer(progressReducer, INITIAL_PROGRESS);
   const [simLives, setSimLives] = useState(3);
@@ -327,6 +341,21 @@ export default function GamePlayer({ game }: { game: Game }) {
                       ? "TOCA LA PANTALLA PARA EMPEZAR"
                       : `PULSA ${entry?.startKey} PARA EMPEZAR`}
                   </div>
+                  {isGuest && (
+                    <div
+                      className="mono"
+                      style={{
+                        fontSize: 11,
+                        color: "var(--ink-dim)",
+                        marginTop: 14,
+                        letterSpacing: "0.16em",
+                        lineHeight: 1.8,
+                      }}
+                    >
+                      JUGANDO COMO INVITADO — INICIA SESIÓN PARA GUARDAR TU
+                      PUNTUACIÓN
+                    </div>
+                  )}
                   {/* Choosing a skin must not start the match. */}
                   <div onClick={(e) => e.stopPropagation()}>{skinPicker}</div>
                 </div>
@@ -383,6 +412,23 @@ export default function GamePlayer({ game }: { game: Game }) {
               <div className="demo-note">
                 MODO DEMO · ESTA PUNTUACIÓN NO SE GUARDA
               </div>
+            ) : isGuest ? (
+              <>
+                <div className="demo-note">
+                  CREA UNA CUENTA PARA GUARDAR TU PUNTUACIÓN Y ENTRAR AL RANKING
+                </div>
+                <div className="actions">
+                  <Link
+                    href={`/auth?mode=signup&next=${authNext}`}
+                    className="btn yellow"
+                  >
+                    CREAR CUENTA
+                  </Link>
+                  <Link href={`/auth?next=${authNext}`} className="btn ghost">
+                    INICIAR SESIÓN
+                  </Link>
+                </div>
+              </>
             ) : !saved ? (
               <>
                 <form

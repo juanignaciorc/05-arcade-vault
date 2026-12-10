@@ -25,7 +25,10 @@ export type AuthFormProps = {
   next: string;
   /** `?error=` from the route handlers (link | oauth), if any. */
   errorParam: string | null;
-  /** `?mode=forgot` opens the recovery view (link from /auth/reset). */
+  /**
+   * `?mode=forgot` opens the recovery view (link from /auth/reset);
+   * `?mode=signup` opens CREAR CUENTA (guest game-over modal). Anything else: login.
+   */
   mode: string | null;
 };
 
@@ -47,7 +50,9 @@ function invalid(state: AuthResult | null, name: AuthField): true | undefined {
 }
 
 export default function AuthForm({ next, errorParam, mode }: AuthFormProps) {
-  const [view, setView] = useState<View>(mode === "forgot" ? "forgot" : "in");
+  const [view, setView] = useState<View>(
+    mode === "forgot" ? "forgot" : mode === "signup" ? "up" : "in",
+  );
   const [notice, setNotice] = useState("");
   // Controlled so they survive a failed attempt. Passwords stay uncontrolled:
   // React resets them after each submit, so they never stay on screen.

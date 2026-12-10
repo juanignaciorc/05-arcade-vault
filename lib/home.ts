@@ -147,6 +147,10 @@ export const FAQ: FaqItem[] = [
     a: 'Sí. Arcade Vault es un proyecto sin fines de lucro hecho por amor a los clásicos. No hay versión "premium" escondida.',
   },
   {
+    q: "¿NECESITO CREAR CUENTA?",
+    a: "No. Puedes jugar como invitado. Para guardar tu puntuación y aparecer en el ranking, crea una cuenta.",
+  },
+  {
     q: "¿CÓMO SOBREVIVEN SIN COBRAR?",
     a: "Es un proyecto comunitario. Si te gusta, compártelo. Esa es toda la moneda que aceptamos.",
   },

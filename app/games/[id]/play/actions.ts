@@ -20,8 +20,8 @@ const ERRORS = {
 
 /**
  * Saves a score for a game that accepts scores, linked to the player's account
- * (scores.user_id). Requires a session: anonymous requests are rejected, matching
- * the proxy rule that only signed-in players can open /games/[id]/play.
+ * (scores.user_id). Requires a session: guests can play (SPEC 22) but their
+ * requests are rejected here, and RLS rejects inserts without a session too.
  * The same rules are enforced again by CHECKs and RLS in the database, since the
  * publishable key can also insert directly.
  */
